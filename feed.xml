@@ -5,8 +5,16 @@
     <link>https://firmanserdana.github.io/research-assistant-paper-compiler/</link>
     <description>Automated academic literature tracking, verification, and web portal compilation for biorobotics, neural decoding, and neuroprosthetics research.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 16 Nov 2026 06:01:26 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 23 Nov 2026 00:34:40 GMT</lastBuildDate>
     <atom:link href="https://firmanserdana.github.io/research-assistant-paper-compiler/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Decoding Finger-Level Tactile Imagery from Unilateral Hand for Non-invasive Fine-Grained Somatosensory BCI</title>
+      <link>https://doi.org/10.1109/tbme.2026.3754557</link>
+      <guid isPermaLink="true">https://doi.org/10.1109/tbme.2026.3754557</guid>
+      <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
+      <category>Intracortical Decoding on Hand and Finger Kinematics</category>
+      <description><![CDATA[<p><strong>Authors:</strong> Mingyu Wang; Jiaheng Wang; Lin Yao; Yueming Wang</p><p><strong>Category:</strong> Intracortical Decoding on Hand and Finger Kinematics | <strong>TRL:</strong> 3</p><p><strong>Summary:</strong> Technical research in Intracortical Decoding on Hand and Finger Kinematics examining Decoding Finger-Level Tactile Imagery from Unilateral Hand for Non-invasive Fine-Grained Somatosensory BCI.</p><p><strong>DOI:</strong> <a href="https://doi.org/10.1109/tbme.2026.3754557">10.1109/tbme.2026.3754557</a></p>]]></description>
+    </item>
     <item>
       <title>Dermatosensory Peripheral Nerve Interfaces: Prevention of Pain Recurrence Following Sensory Neurectomy</title>
       <link>https://doi.org/10.1016/j.hcl.2021.05.005</link>
@@ -398,14 +406,6 @@
       <pubDate>Mon, 04 Aug 2025 00:00:00 GMT</pubDate>
       <category>Stimulating Peripheral Nerve to Enable Hand And/or Finger Control</category>
       <description><![CDATA[<p><strong>Authors:</strong> Marion Badi; Sophie Wurth; Ilaria Scarpato; Evgenia Roussinova; Elena Losanno; Andrew Bogaard; Maude Delacombaz; Simon Borgognon; Paul C̆vanc̆ara; Florian Fallegger; David K. Su; Eric Schmidlin; Grégoire Courtine; Jocelyne Bloch; Stéphanie P. Lacour; Thomas Stieglitz; Eric M. Rouiller; Marco Capogrosso; Silvestro Micera</p><p><strong>Category:</strong> Stimulating Peripheral Nerve to Enable Hand And/or Finger Control | <strong>TRL:</strong> 5</p><p><strong>Summary:</strong> The paper demonstrates that implanting just two intrafascicular electrodes into the peripheral nerves of nonhuman primates enables selective, reliable activation of both extrinsic and intrinsic hand muscles, producing a diverse array of dexterous and functional hand movements, including multiple grip types and sustained force generation. This approach achieves fine motor control with far fewer electrodes than conventional surface or intramuscular stimulation methods, highlighting a major innovation for neuroprosthetics and biorobotics by enabling more natural, functional hand restoration for individuals with paralysis or limb loss. The findings suggest significant potential for clinical translation, offering a minimally invasive, high-precision interface for advanced robotic hand control systems.</p><p><strong>DOI:</strong> <a href="https://doi.org/10.1126/scitranslmed.abg6463">10.1126/scitranslmed.abg6463</a></p><p><strong>PDF:</strong> <a href="https://infoscience.epfl.ch/handle/20.500.14299/183156">Open Access PDF</a></p>]]></description>
-    </item>
-    <item>
-      <title>A Qualitative Exploration of EMG Visual Feedback for Spinal Cord Injury Rehabilitation</title>
-      <link>https://doi.org/10.1109/ICORR66766.2025.11063187</link>
-      <guid isPermaLink="true">https://doi.org/10.1109/ICORR66766.2025.11063187</guid>
-      <pubDate>Mon, 28 Jul 2025 00:00:00 GMT</pubDate>
-      <category>EMG Decoding on Spinal Cord Injured Patients</category>
-      <description><![CDATA[<p><strong>Authors:</strong> Janelle Aikens; Aaron Tabor; Kevin Englehart; Erik Scheme</p><p><strong>Category:</strong> EMG Decoding on Spinal Cord Injured Patients | <strong>TRL:</strong> 3</p><p><strong>Summary:</strong> The key innovation of this paper is the development and qualitative evaluation of an **EMG-based visual feedback tool** designed to enhance motivation and motor learning in spinal cord injury (SCI) hand function rehabilitation. By providing real-time, tangible indicators of muscle activity, the tool acts as both an extrinsic and intrinsic motivator, supporting patient engagement and communication with therapists across various stages of recovery. This approach highlights a promising direction for **biorobotics research**, suggesting that integrating EMG visual feedback into human-machine interfaces could bridge subfunctional and functional movement, thereby advancing personalized rehabilitation strategies for individuals with SCI.</p><p><strong>DOI:</strong> <a href="https://doi.org/10.1109/ICORR66766.2025.11063187">10.1109/ICORR66766.2025.11063187</a></p>]]></description>
     </item>
   </channel>
 </rss>

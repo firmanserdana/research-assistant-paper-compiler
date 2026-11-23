@@ -1,13 +1,13 @@
 {
   "summary": {
-    "total": 179,
-    "unique_dois": 87,
-    "verified": 173,
+    "total": 180,
+    "unique_dois": 88,
+    "verified": 174,
     "preprints": 6,
     "fake": 0,
     "invalid": 0,
     "errors": 0,
-    "cache_hits": 86
+    "cache_hits": 87
   },
   "verified_papers": [
     {
@@ -6372,6 +6372,35 @@
         "real_authors": [
           "Sarah E. Hart",
           "David L. Brown"
+        ]
+      }
+    },
+    {
+      "title": "Decoding Finger-Level Tactile Imagery from Unilateral Hand for Non-invasive Fine-Grained Somatosensory BCI",
+      "category": "Intracortical Decoding on Hand and Finger Kinematics",
+      "authors": [
+        "Mingyu Wang",
+        "Jiaheng Wang",
+        "Lin Yao",
+        "Yueming Wang"
+      ],
+      "doi": "10.1109/tbme.2026.3754557",
+      "trl": 3,
+      "keywords": [
+        "Intracortical Decoding on Hand and Finger kinematics"
+      ],
+      "summary": "Technical research in Intracortical Decoding on Hand and Finger Kinematics examining Decoding Finger-Level Tactile Imagery from Unilateral Hand for Non-invasive Fine-Grained Somatosensory BCI.",
+      "pdf_url": "",
+      "source_file": "papers_2026-11-23.md",
+      "normalized_doi": "10.1109/tbme.2026.3754557",
+      "title_similarity": 1.0,
+      "verification_status": "VERIFIED",
+      "verification_details": {
+        "real_title": "Decoding Finger-Level Tactile Imagery from Unilateral Hand for Non-invasive Fine-Grained Somatosensory BCI",
+        "real_authors": [
+          "Mingyu Wang",
+          "Jiaheng Wang",
+          "Lin Yao"
         ]
       }
     }

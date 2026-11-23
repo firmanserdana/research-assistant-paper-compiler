@@ -1399,5 +1399,17 @@
       ]
     },
     "checked_at": 1794808885.7834754
+  },
+  "10.1109/tbme.2026.3754557": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Decoding Finger-Level Tactile Imagery from Unilateral Hand for Non-invasive Fine-Grained Somatosensory BCI",
+      "real_authors": [
+        "Mingyu Wang",
+        "Jiaheng Wang",
+        "Lin Yao"
+      ]
+    },
+    "checked_at": 1795394079.3957324
   }
 }

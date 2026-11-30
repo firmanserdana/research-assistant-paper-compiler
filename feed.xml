@@ -5,8 +5,16 @@
     <link>https://firmanserdana.github.io/research-assistant-paper-compiler/</link>
     <description>Automated academic literature tracking, verification, and web portal compilation for biorobotics, neural decoding, and neuroprosthetics research.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 23 Nov 2026 00:34:40 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 30 Nov 2026 00:35:35 GMT</lastBuildDate>
     <atom:link href="https://firmanserdana.github.io/research-assistant-paper-compiler/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Effect of pelvic laparoscopic implantation of neuroprosthesis in spinal cord injured subjects: a 1-year prospective randomized controlled study</title>
+      <link>https://doi.org/10.1038/s41393-021-00693-7</link>
+      <guid isPermaLink="true">https://doi.org/10.1038/s41393-021-00693-7</guid>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
+      <category>EMG Decoding on Spinal Cord Injured Patients</category>
+      <description><![CDATA[<p><strong>Authors:</strong> Helge Kasch; Uffe Schou Løve; Anette Bach Jønsson; Kaare Eg Severinsen; Marc Possover; Søren Bruno Elmgreen; Axel Forman</p><p><strong>Category:</strong> EMG Decoding on Spinal Cord Injured Patients | <strong>TRL:</strong> 6</p><p><strong>Summary:</strong> Abstract Study design 1-year prospective RCT. Objective Examine the effect of implantable pulse generator and low-frequency stimulation of the pelvic nerves using laparoscopic implantation of neuroprosthesis (LION) compared with neuromuscular electrical stimulation (NMES) in SCI. Methods Inclusion criteria: traumatic spinal cord injury (SCI), age 18–55 years, neurological level-of-injury Th4–L1, time-since-injury &gt;1 year, and AIS-grades A–B. Part...</p><p><strong>DOI:</strong> <a href="https://doi.org/10.1038/s41393-021-00693-7">10.1038/s41393-021-00693-7</a></p><p><strong>PDF:</strong> <a href="https://www.nature.com/articles/s41393-021-00693-7.pdf">Open Access PDF</a></p>]]></description>
+    </item>
     <item>
       <title>Decoding Finger-Level Tactile Imagery from Unilateral Hand for Non-invasive Fine-Grained Somatosensory BCI</title>
       <link>https://doi.org/10.1109/tbme.2026.3754557</link>
@@ -398,14 +406,6 @@
       <pubDate>Mon, 04 Aug 2025 00:00:00 GMT</pubDate>
       <category>Intracortical Decoding on Hand and Finger Kinematics</category>
       <description><![CDATA[<p><strong>Authors:</strong> Matthew J Mender; Samuel R Nason-Tomaszewski; Hisham Temmar; Joseph T Costello; Dylan M Wallace; Matthew S Willsey; Nishant Ganesh Kumar; Theodore A Kung; Parag Patil; Cynthia A Chestek</p><p><strong>Category:</strong> Intracortical Decoding on Hand and Finger Kinematics | <strong>TRL:</strong> 4</p><p><strong>Summary:</strong> The paper demonstrates that while offline decoding of finger kinematics and muscle activity from intracortical recordings in nonhuman primates is significantly degraded by changes in task context (such as altered hand posture or resistance), online brain–machine interface (BMI) control remains robust because the neural manifolds underlying finger movements stay aligned across contexts. The key innovation is the identification that neural population dynamics shift systematically with context, but this shift can be compensated for during real-time BMI use, highlighting the potential for more adaptable and context-robust neural decoders in biorobotics and neuroprosthetic applications. This insight advances the design of BMIs for dexterous hand control in real-world, variable environments.</p><p><strong>DOI:</strong> <a href="https://doi.org/10.7554/eLife.82598">10.7554/eLife.82598</a></p><p><strong>PDF:</strong> <a href="https://doi.org/10.7554/elife.82598">Open Access PDF</a></p>]]></description>
-    </item>
-    <item>
-      <title>Intrafascicular peripheral nerve stimulation produces fine functional hand movements in primates</title>
-      <link>https://doi.org/10.1126/scitranslmed.abg6463</link>
-      <guid isPermaLink="true">https://doi.org/10.1126/scitranslmed.abg6463</guid>
-      <pubDate>Mon, 04 Aug 2025 00:00:00 GMT</pubDate>
-      <category>Stimulating Peripheral Nerve to Enable Hand And/or Finger Control</category>
-      <description><![CDATA[<p><strong>Authors:</strong> Marion Badi; Sophie Wurth; Ilaria Scarpato; Evgenia Roussinova; Elena Losanno; Andrew Bogaard; Maude Delacombaz; Simon Borgognon; Paul C̆vanc̆ara; Florian Fallegger; David K. Su; Eric Schmidlin; Grégoire Courtine; Jocelyne Bloch; Stéphanie P. Lacour; Thomas Stieglitz; Eric M. Rouiller; Marco Capogrosso; Silvestro Micera</p><p><strong>Category:</strong> Stimulating Peripheral Nerve to Enable Hand And/or Finger Control | <strong>TRL:</strong> 5</p><p><strong>Summary:</strong> The paper demonstrates that implanting just two intrafascicular electrodes into the peripheral nerves of nonhuman primates enables selective, reliable activation of both extrinsic and intrinsic hand muscles, producing a diverse array of dexterous and functional hand movements, including multiple grip types and sustained force generation. This approach achieves fine motor control with far fewer electrodes than conventional surface or intramuscular stimulation methods, highlighting a major innovation for neuroprosthetics and biorobotics by enabling more natural, functional hand restoration for individuals with paralysis or limb loss. The findings suggest significant potential for clinical translation, offering a minimally invasive, high-precision interface for advanced robotic hand control systems.</p><p><strong>DOI:</strong> <a href="https://doi.org/10.1126/scitranslmed.abg6463">10.1126/scitranslmed.abg6463</a></p><p><strong>PDF:</strong> <a href="https://infoscience.epfl.ch/handle/20.500.14299/183156">Open Access PDF</a></p>]]></description>
     </item>
   </channel>
 </rss>

@@ -1,13 +1,13 @@
 {
   "summary": {
-    "total": 180,
-    "unique_dois": 88,
-    "verified": 174,
+    "total": 181,
+    "unique_dois": 89,
+    "verified": 175,
     "preprints": 6,
     "fake": 0,
     "invalid": 0,
     "errors": 0,
-    "cache_hits": 87
+    "cache_hits": 88
   },
   "verified_papers": [
     {
@@ -6401,6 +6401,38 @@
           "Mingyu Wang",
           "Jiaheng Wang",
           "Lin Yao"
+        ]
+      }
+    },
+    {
+      "title": "Effect of pelvic laparoscopic implantation of neuroprosthesis in spinal cord injured subjects: a 1-year prospective randomized controlled study",
+      "category": "EMG Decoding on Spinal Cord Injured Patients",
+      "authors": [
+        "Helge Kasch",
+        "Uffe Schou L\u00f8ve",
+        "Anette Bach J\u00f8nsson",
+        "Kaare Eg Severinsen",
+        "Marc Possover",
+        "S\u00f8ren Bruno Elmgreen",
+        "Axel Forman"
+      ],
+      "doi": "10.1038/s41393-021-00693-7",
+      "trl": 6,
+      "keywords": [
+        "EMG decoding on Spinal Cord Injured patients"
+      ],
+      "summary": "Abstract Study design 1-year prospective RCT. Objective Examine the effect of implantable pulse generator and low-frequency stimulation of the pelvic nerves using laparoscopic implantation of neuroprosthesis (LION) compared with neuromuscular electrical stimulation (NMES) in SCI. Methods Inclusion criteria: traumatic spinal cord injury (SCI), age 18\u201355 years, neurological level-of-injury Th4\u2013L1, time-since-injury >1 year, and AIS-grades A\u2013B. Part...",
+      "pdf_url": "https://www.nature.com/articles/s41393-021-00693-7.pdf",
+      "source_file": "papers_2026-11-30.md",
+      "normalized_doi": "10.1038/s41393-021-00693-7",
+      "title_similarity": 1.0,
+      "verification_status": "VERIFIED",
+      "verification_details": {
+        "real_title": "Effect of pelvic laparoscopic implantation of neuroprosthesis in spinal cord injured subjects: a 1-year prospective randomized controlled study",
+        "real_authors": [
+          "Helge Kasch",
+          "Uffe Schou L\u00f8ve",
+          "Anette Bach J\u00f8nsson"
         ]
       }
     }

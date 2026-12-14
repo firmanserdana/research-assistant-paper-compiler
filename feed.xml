@@ -5,8 +5,16 @@
     <link>https://firmanserdana.github.io/research-assistant-paper-compiler/</link>
     <description>Automated academic literature tracking, verification, and web portal compilation for biorobotics, neural decoding, and neuroprosthetics research.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 07 Dec 2026 00:34:06 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 13:43:02 GMT</lastBuildDate>
     <atom:link href="https://firmanserdana.github.io/research-assistant-paper-compiler/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Towards chronically robust, energy-efficient intracortical motor decoding without retraining</title>
+      <link>https://doi.org/10.1088/2634-4386/aec589</link>
+      <guid isPermaLink="true">https://doi.org/10.1088/2634-4386/aec589</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+      <category>Intracortical Decoding on Hand and Finger Kinematics</category>
+      <description><![CDATA[<p><strong>Authors:</strong> Luca M Meyer; Majid Zamani</p><p><strong>Category:</strong> Intracortical Decoding on Hand and Finger Kinematics | <strong>TRL:</strong> 4</p><p><strong>Summary:</strong> Abstract Fully implantable, intracortical brain–computer interfaces (iBCIs) should decode neural signals accurately over months, despite drift, while adhering to the implant’s strict power constraints. State-of-the-art decoders are compute-heavy and typically track drift by recalibrating on labelled data each session, which is impractical for everyday use. Addressing both limitations, this work targets chronic motor decoding via recurrent spiking...</p><p><strong>DOI:</strong> <a href="https://doi.org/10.1088/2634-4386/aec589">10.1088/2634-4386/aec589</a></p><p><strong>PDF:</strong> <a href="https://iopscience.iop.org/article/10.1088/2634-4386/aec589/pdf">Open Access PDF</a></p>]]></description>
+    </item>
     <item>
       <title>Effect of pelvic laparoscopic implantation of neuroprosthesis in spinal cord injured subjects: a 1-year prospective randomized controlled study</title>
       <link>https://doi.org/10.1038/s41393-021-00693-7</link>
@@ -398,14 +406,6 @@
       <pubDate>Mon, 04 Aug 2025 00:00:00 GMT</pubDate>
       <category>Stimulating Peripheral Nerve to Enable Hand And/or Finger Control</category>
       <description><![CDATA[<p><strong>Authors:</strong> Yucheng Tian; Giacomo Valle; Paul Cederna; Stephen Kemp</p><p><strong>Category:</strong> Stimulating Peripheral Nerve to Enable Hand And/or Finger Control | <strong>TRL:</strong> 4</p><p><strong>Summary:</strong> The paper introduces a new paradigm in neuroprosthetics by integrating biomimetic sensory feedback—using neurostimulation techniques that closely replicate natural somatosensory signals—into prosthetic hands, enabling more intuitive and functional sensorimotor integration for users. This approach leverages advanced regenerative interfaces and encoding strategies to deliver biologically relevant tactile information through peripheral nerves, representing a significant advance toward clinically viable, closed-loop biorobotic limbs that mimic natural limb sensation and control. The innovation has the potential to transform biorobotics by bridging the gap between artificial and biological sensorimotor systems, improving prosthetic embodiment and user quality of life.</p><p><strong>DOI:</strong> <a href="https://doi.org/10.3390/biomimetics10030130">10.3390/biomimetics10030130</a></p><p><strong>PDF:</strong> <a href="https://www.mdpi.com/2313-7673/10/3/130/pdf?version=1740131500">Open Access PDF</a></p>]]></description>
-    </item>
-    <item>
-      <title>The impact of task context on predicting finger movements in a brain-machine interface</title>
-      <link>https://doi.org/10.7554/eLife.82598</link>
-      <guid isPermaLink="true">https://doi.org/10.7554/eLife.82598</guid>
-      <pubDate>Mon, 04 Aug 2025 00:00:00 GMT</pubDate>
-      <category>Intracortical Decoding on Hand and Finger Kinematics</category>
-      <description><![CDATA[<p><strong>Authors:</strong> Matthew J Mender; Samuel R Nason-Tomaszewski; Hisham Temmar; Joseph T Costello; Dylan M Wallace; Matthew S Willsey; Nishant Ganesh Kumar; Theodore A Kung; Parag Patil; Cynthia A Chestek</p><p><strong>Category:</strong> Intracortical Decoding on Hand and Finger Kinematics | <strong>TRL:</strong> 4</p><p><strong>Summary:</strong> The paper demonstrates that while offline decoding of finger kinematics and muscle activity from intracortical recordings in nonhuman primates is significantly degraded by changes in task context (such as altered hand posture or resistance), online brain–machine interface (BMI) control remains robust because the neural manifolds underlying finger movements stay aligned across contexts. The key innovation is the identification that neural population dynamics shift systematically with context, but this shift can be compensated for during real-time BMI use, highlighting the potential for more adaptable and context-robust neural decoders in biorobotics and neuroprosthetic applications. This insight advances the design of BMIs for dexterous hand control in real-world, variable environments.</p><p><strong>DOI:</strong> <a href="https://doi.org/10.7554/eLife.82598">10.7554/eLife.82598</a></p><p><strong>PDF:</strong> <a href="https://doi.org/10.7554/elife.82598">Open Access PDF</a></p>]]></description>
     </item>
   </channel>
 </rss>

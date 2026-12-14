@@ -1,8 +1,8 @@
 {
   "summary": {
-    "total": 181,
-    "unique_dois": 89,
-    "verified": 175,
+    "total": 182,
+    "unique_dois": 90,
+    "verified": 176,
     "preprints": 6,
     "fake": 0,
     "invalid": 0,
@@ -6433,6 +6433,32 @@
           "Helge Kasch",
           "Uffe Schou L\u00f8ve",
           "Anette Bach J\u00f8nsson"
+        ]
+      }
+    },
+    {
+      "title": "Towards chronically robust, energy-efficient intracortical motor decoding without retraining",
+      "category": "Intracortical Decoding on Hand and Finger Kinematics",
+      "authors": [
+        "Luca M Meyer",
+        "Majid Zamani"
+      ],
+      "doi": "10.1088/2634-4386/aec589",
+      "trl": 4,
+      "keywords": [
+        "Intracortical Decoding on Hand and Finger kinematics"
+      ],
+      "summary": "Abstract Fully implantable, intracortical brain\u2013computer interfaces (iBCIs) should decode neural signals accurately over months, despite drift, while adhering to the implant\u2019s strict power constraints. State-of-the-art decoders are compute-heavy and typically track drift by recalibrating on labelled data each session, which is impractical for everyday use. Addressing both limitations, this work targets chronic motor decoding via recurrent spiking...",
+      "pdf_url": "https://iopscience.iop.org/article/10.1088/2634-4386/aec589/pdf",
+      "source_file": "papers_2026-12-14.md",
+      "normalized_doi": "10.1088/2634-4386/aec589",
+      "title_similarity": 1.0,
+      "verification_status": "VERIFIED",
+      "verification_details": {
+        "real_title": "Towards chronically robust, energy-efficient intracortical motor decoding without retraining",
+        "real_authors": [
+          "Luca M Meyer",
+          "Majid Zamani"
         ]
       }
     }

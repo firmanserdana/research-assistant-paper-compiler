@@ -1,18 +1,18 @@
 {
-  "timestamp": "2026-12-07T00:34:06.522633",
+  "timestamp": "2026-12-14T13:43:02.531173",
   "new_count": 0,
-  "total_count": 89,
+  "total_count": 90,
   "total_citations": 5098,
-  "oa_count": 76,
+  "oa_count": 77,
   "categories": {
+    "Intracortical Decoding on Hand and Finger Kinematics": 24,
     "EMG Decoding on Spinal Cord Injured Patients": 21,
-    "Intracortical Decoding on Hand and Finger Kinematics": 23,
     "Stimulating Peripheral Nerve to Enable Hand And/or Finger Control": 34,
     "General Biorobotics": 11
   },
   "trl_buckets": {
     "basic": 21,
-    "prototype": 66,
+    "prototype": 67,
     "clinical": 2
   },
   "year_counts": {
@@ -25,6 +25,6 @@
     "2023": 9,
     "2024": 11,
     "2025": 18,
-    "2026": 7
+    "2026": 8
   }
 }

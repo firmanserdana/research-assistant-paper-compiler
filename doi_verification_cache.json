@@ -1423,5 +1423,16 @@
       ]
     },
     "checked_at": 1795998935.274226
+  },
+  "10.1088/2634-4386/aec589": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Towards chronically robust, energy-efficient intracortical motor decoding without retraining",
+      "real_authors": [
+        "Luca M Meyer",
+        "Majid Zamani"
+      ]
+    },
+    "checked_at": 1797255781.8120701
   }
 }

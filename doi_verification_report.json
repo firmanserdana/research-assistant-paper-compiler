@@ -1,13 +1,13 @@
 {
   "summary": {
-    "total": 182,
-    "unique_dois": 90,
-    "verified": 176,
+    "total": 183,
+    "unique_dois": 91,
+    "verified": 177,
     "preprints": 6,
     "fake": 0,
     "invalid": 0,
     "errors": 0,
-    "cache_hits": 89
+    "cache_hits": 90
   },
   "verified_papers": [
     {
@@ -6459,6 +6459,35 @@
         "real_authors": [
           "Luca M Meyer",
           "Majid Zamani"
+        ]
+      }
+    },
+    {
+      "title": "A Flexible Strain/Pressure Sensor With Deep Learning for Decoding of Piano Finger Kinematics",
+      "category": "Intracortical Decoding on Hand and Finger Kinematics",
+      "authors": [
+        "Xiangyuan Kuang",
+        "Xiyue Liang",
+        "Chuanbo Li",
+        "Yang Wang"
+      ],
+      "doi": "10.1002/admt.71541",
+      "trl": 4,
+      "keywords": [
+        "Intracortical Decoding on Hand and Finger kinematics"
+      ],
+      "summary": "ABSTRACT Flexible strain/pressure sensors are essential for enabling physical interactions in applications ranging from human motion monitoring to soft robotics. However, conventional sensors often suffer from mutual interference between strain and pressure sensing, particularly with regard to pressure sensitivity degradation under tensile deformation. Here, we propose a dual\u2011mode sensor that integrates resistive strain sensing and capacitive pre...",
+      "pdf_url": "https://advanced.onlinelibrary.wiley.com/doi/pdf/10.1002/admt.71541",
+      "source_file": "papers_2026-12-21.md",
+      "normalized_doi": "10.1002/admt.71541",
+      "title_similarity": 1.0,
+      "verification_status": "VERIFIED",
+      "verification_details": {
+        "real_title": "A Flexible Strain/Pressure Sensor With Deep Learning for Decoding of Piano Finger Kinematics",
+        "real_authors": [
+          "Xiangyuan Kuang",
+          "Xiyue Liang",
+          "Chuanbo Li"
         ]
       }
     }

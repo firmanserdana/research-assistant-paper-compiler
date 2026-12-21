@@ -1434,5 +1434,17 @@
       ]
     },
     "checked_at": 1797255781.8120701
+  },
+  "10.1002/admt.71541": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "A Flexible Strain/Pressure Sensor With Deep Learning for Decoding of Piano Finger Kinematics",
+      "real_authors": [
+        "Xiangyuan Kuang",
+        "Xiyue Liang",
+        "Chuanbo Li"
+      ]
+    },
+    "checked_at": 1797829684.9240274
   }
 }

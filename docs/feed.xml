@@ -5,8 +5,16 @@
     <link>https://firmanserdana.github.io/research-assistant-paper-compiler/</link>
     <description>Automated academic literature tracking, verification, and web portal compilation for biorobotics, neural decoding, and neuroprosthetics research.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 14 Dec 2026 13:43:02 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 05:08:05 GMT</lastBuildDate>
     <atom:link href="https://firmanserdana.github.io/research-assistant-paper-compiler/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>A Flexible Strain/Pressure Sensor With Deep Learning for Decoding of Piano Finger Kinematics</title>
+      <link>https://doi.org/10.1002/admt.71541</link>
+      <guid isPermaLink="true">https://doi.org/10.1002/admt.71541</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <category>Intracortical Decoding on Hand and Finger Kinematics</category>
+      <description><![CDATA[<p><strong>Authors:</strong> Xiangyuan Kuang; Xiyue Liang; Chuanbo Li; Yang Wang</p><p><strong>Category:</strong> Intracortical Decoding on Hand and Finger Kinematics | <strong>TRL:</strong> 4</p><p><strong>Summary:</strong> ABSTRACT Flexible strain/pressure sensors are essential for enabling physical interactions in applications ranging from human motion monitoring to soft robotics. However, conventional sensors often suffer from mutual interference between strain and pressure sensing, particularly with regard to pressure sensitivity degradation under tensile deformation. Here, we propose a dual‑mode sensor that integrates resistive strain sensing and capacitive pre...</p><p><strong>DOI:</strong> <a href="https://doi.org/10.1002/admt.71541">10.1002/admt.71541</a></p><p><strong>PDF:</strong> <a href="https://advanced.onlinelibrary.wiley.com/doi/pdf/10.1002/admt.71541">Open Access PDF</a></p>]]></description>
+    </item>
     <item>
       <title>Towards chronically robust, energy-efficient intracortical motor decoding without retraining</title>
       <link>https://doi.org/10.1088/2634-4386/aec589</link>
@@ -398,14 +406,6 @@
       <pubDate>Mon, 11 Aug 2025 00:00:00 GMT</pubDate>
       <category>Stimulating Peripheral Nerve to Enable Hand And/or Finger Control</category>
       <description><![CDATA[<p><strong>Authors:</strong> Justin Tanner; Edward Keefer; Jonathan Cheng; Stephen Helms Tillery</p><p><strong>Category:</strong> Stimulating Peripheral Nerve to Enable Hand And/or Finger Control | <strong>TRL:</strong> 3</p><p><strong>Summary:</strong> The paper’s key innovation is a **dynamic, biomimetic peripheral nerve stimulation** strategy—using time-varying, charge-balanced pulse trains—that drives somatosensory cortical activity patterns closely resembling those from natural punctate and vibrotactile touch. By showing that peripheral biomimetic encoding can reproduce naturalistic spatiotemporal dynamics upstream in the CNS, it supports next‑generation **biorobotic neuroprostheses** that deliver more intuitive, low‑effort, real‑time sensory feedback for control and mobility. For biorobotics, this implies improved embodiment and performance when sensor signals (e.g., from prosthetic feet or hands) are converted on‑the‑fly into **physiologically plausible** stimulation patterns, which has already yielded higher mobility and reduced cognitive load compared with discrete or linear encoders in neuro‑robotic implementations.</p><p><strong>DOI:</strong> <a href="https://doi.org/10.3389/fnhum.2023.1083307">10.3389/fnhum.2023.1083307</a></p><p><strong>PDF:</strong> <a href="https://doi.org/10.3389/fnhum.2023.1083307">Open Access PDF</a></p>]]></description>
-    </item>
-    <item>
-      <title>The Next Frontier in Neuroprosthetics: Integration of Biomimetic Somatosensory Feedback</title>
-      <link>https://doi.org/10.3390/biomimetics10030130</link>
-      <guid isPermaLink="true">https://doi.org/10.3390/biomimetics10030130</guid>
-      <pubDate>Mon, 04 Aug 2025 00:00:00 GMT</pubDate>
-      <category>Stimulating Peripheral Nerve to Enable Hand And/or Finger Control</category>
-      <description><![CDATA[<p><strong>Authors:</strong> Yucheng Tian; Giacomo Valle; Paul Cederna; Stephen Kemp</p><p><strong>Category:</strong> Stimulating Peripheral Nerve to Enable Hand And/or Finger Control | <strong>TRL:</strong> 4</p><p><strong>Summary:</strong> The paper introduces a new paradigm in neuroprosthetics by integrating biomimetic sensory feedback—using neurostimulation techniques that closely replicate natural somatosensory signals—into prosthetic hands, enabling more intuitive and functional sensorimotor integration for users. This approach leverages advanced regenerative interfaces and encoding strategies to deliver biologically relevant tactile information through peripheral nerves, representing a significant advance toward clinically viable, closed-loop biorobotic limbs that mimic natural limb sensation and control. The innovation has the potential to transform biorobotics by bridging the gap between artificial and biological sensorimotor systems, improving prosthetic embodiment and user quality of life.</p><p><strong>DOI:</strong> <a href="https://doi.org/10.3390/biomimetics10030130">10.3390/biomimetics10030130</a></p><p><strong>PDF:</strong> <a href="https://www.mdpi.com/2313-7673/10/3/130/pdf?version=1740131500">Open Access PDF</a></p>]]></description>
     </item>
   </channel>
 </rss>

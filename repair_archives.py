@@ -9,18 +9,21 @@ import os
 import re
 import json
 import time
-import difflib
 import urllib.request
 import urllib.parse
 import urllib.error
 from pathlib import Path
 from src.monitor import LiteratureMonitor
-from verify_dois import compute_title_similarity, load_cache, save_cache
+from verify_dois import compute_title_similarity, load_cache, save_cache, _urlopen_with_retry
 
 ARCHIVE_DIR = "src/archive"
 REPORT_FILE = "repair_report.json"
 CACHE_FILE = "doi_verification_cache.json"
-USER_AGENT = "LiteratureMonitor/2.0 (mailto:literature-monitor@example.com)"
+CONTACT_EMAIL = "firmanserdana@users.noreply.github.com"
+USER_AGENT = (
+    "BioroboticsLiteratureMonitor/2.1 "
+    f"(https://github.com/firmanserdana/research-assistant-paper-compiler; mailto:{CONTACT_EMAIL})"
+)
 
 PPLX_API_KEY = os.getenv("PPLX_API_KEY")
 if not PPLX_API_KEY and Path('.env').exists():
@@ -58,27 +61,26 @@ def verify_doi(doi, paper_title=None, cache=None):
 
     try:
         url = f"https://api.crossref.org/works/{doi}"
-        req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
-        with urllib.request.urlopen(req, timeout=10) as response:
-            if response.status == 200:
-                data = json.loads(response.read().decode('utf-8'))
-                msg = data.get('message', {})
-                title = (msg.get('title') or [''])[0]
-                sub = (msg.get('subtitle') or [''])[0]
-                if sub and sub.lower() not in title.lower():
-                    title = f"{title}: {sub}"
-                title = re.sub(r'\s+', ' ', title).strip()
-                if cache is not None:
-                    cache[doi] = {
-                        'status': 'VERIFIED',
-                        'details': {'real_title': title},
-                        'checked_at': time.time()
-                    }
-                if paper_title:
-                    sim = compute_title_similarity(paper_title, title)
-                    if sim < 0.70:
-                        return ("MISMATCH", title)
-                return ("VERIFIED", title)
+        status_code, body = _urlopen_with_retry(url, timeout=10)
+        if status_code == 200:
+            data = json.loads(body)
+            msg = data.get('message', {})
+            title = (msg.get('title') or [''])[0]
+            sub = (msg.get('subtitle') or [''])[0]
+            if sub and sub.lower() not in title.lower():
+                title = f"{title}: {sub}"
+            title = re.sub(r'\s+', ' ', title).strip()
+            if cache is not None:
+                cache[doi] = {
+                    'status': 'VERIFIED',
+                    'details': {'real_title': title},
+                    'checked_at': time.time()
+                }
+            if paper_title:
+                sim = compute_title_similarity(paper_title, title)
+                if sim < 0.70:
+                    return ("MISMATCH", title)
+            return ("VERIFIED", title)
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return ("FAKE", None)
@@ -130,7 +132,7 @@ def find_doi_openalex(title):
 
     try:
         encoded_title = urllib.parse.quote(title)
-        url = f"https://api.openalex.org/works?search={encoded_title}&per-page=3&mailto=literature-monitor@example.com"
+        url = f"https://api.openalex.org/works?search={encoded_title}&per-page=3&mailto={CONTACT_EMAIL}"
         req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
         with urllib.request.urlopen(req, timeout=10) as response:
             if response.status == 200:

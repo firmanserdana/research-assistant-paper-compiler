@@ -501,5 +501,53 @@
     "oa_url": "https://doi.org/10.7554/elife.82598",
     "pub_year": 2023,
     "venue": "eLife"
+  },
+  "10.3390/biomimetics8020244": {
+    "pub_year": "2023",
+    "venue": "Biomimetics",
+    "citations": 34,
+    "oa_url": "https://www.mdpi.com/2313-7673/8/2/244/pdf?version=1686290572"
+  },
+  "10.1016/j.neucom.2026.134374": {
+    "pub_year": "2026",
+    "venue": "Neurocomputing",
+    "citations": 1,
+    "oa_url": "https://arxiv.org/pdf/2412.20714"
+  },
+  "10.1016/j.hcl.2021.05.005": {
+    "pub_year": "2021",
+    "venue": "Hand Clinics",
+    "citations": 12,
+    "oa_url": ""
+  },
+  "10.1038/s41393-021-00693-7": {
+    "pub_year": "2021",
+    "venue": "Spinal Cord",
+    "citations": 5,
+    "oa_url": "https://www.nature.com/articles/s41393-021-00693-7.pdf"
+  },
+  "10.1088/1741-2552/ae6ff2": {
+    "pub_year": "2026",
+    "venue": "Journal of Neural Engineering",
+    "citations": 0,
+    "oa_url": ""
+  },
+  "10.1109/tbme.2026.3754557": {
+    "pub_year": "2026",
+    "venue": "IEEE Transactions on Biomedical Engineering",
+    "citations": 0,
+    "oa_url": ""
+  },
+  "10.1088/2634-4386/aec589": {
+    "pub_year": "2026",
+    "venue": "Neuromorphic Computing and Engineering",
+    "citations": 0,
+    "oa_url": "https://iopscience.iop.org/article/10.1088/2634-4386/aec589/pdf"
+  },
+  "10.1002/admt.71541": {
+    "pub_year": "2026",
+    "venue": "Advanced Materials Technologies",
+    "citations": 0,
+    "oa_url": ""
   }
 }

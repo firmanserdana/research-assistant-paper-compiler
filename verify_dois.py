@@ -19,7 +19,34 @@ import re
 ARCHIVE_DIR = "src/archive"
 REPORT_FILE = "doi_verification_report.json"
 CACHE_FILE = "doi_verification_cache.json"
-USER_AGENT = "LiteratureMonitor/1.0 (mailto:contact@example.com)"
+USER_AGENT = (
+    "BioroboticsLiteratureMonitor/2.1 "
+    "(https://github.com/firmanserdana/research-assistant-paper-compiler; mailto:firmanserdana@users.noreply.github.com)"
+)
+
+
+def _urlopen_with_retry(url, timeout=12, max_retries=3):
+    """Fetch a URL with polite User-Agent and retry/backoff on HTTP 429 or 5xx."""
+    req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+    for attempt in range(max_retries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                return response.status, response.read().decode('utf-8')
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt < max_retries - 1:
+                ra = e.headers.get('Retry-After') if e.headers else None
+                try:
+                    wait = min(10.0, max(0.5, float(ra))) if ra else float(2 ** attempt)
+                except (TypeError, ValueError):
+                    wait = float(2 ** attempt)
+                time.sleep(wait)
+                continue
+            raise
+        except urllib.error.URLError:
+            if attempt < max_retries - 1:
+                time.sleep(float(2 ** attempt))
+                continue
+            raise
 
 
 def clean_title(t):
@@ -83,9 +110,9 @@ def verify_single_doi(doi):
         for url in (f"https://api.crossref.org/works/{doi}",
                     f"https://api.datacite.org/dois/{doi}"):
             try:
-                req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
-                with urllib.request.urlopen(req, timeout=12) as response:
-                    data = json.loads(response.read().decode('utf-8'))
+                status_code, body = _urlopen_with_retry(url, timeout=12)
+                if status_code == 200:
+                    data = json.loads(body)
                     if 'message' in data:
                         msg = data['message']
                         real_title = (msg.get('title') or [''])[0]
@@ -104,25 +131,23 @@ def verify_single_doi(doi):
 
     try:
         url = f"https://api.crossref.org/works/{doi}"
-        req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
-
-        with urllib.request.urlopen(req, timeout=12) as response:
-            if response.status == 200:
-                data = json.loads(response.read().decode('utf-8'))
-                message = data.get('message', {})
-                real_title = (message.get('title') or [''])[0]
-                sub = (message.get('subtitle') or [''])[0]
-                if sub and sub.lower() not in real_title.lower():
-                    real_title = f"{real_title}: {sub}"
-                real_authors = message.get('author', [])
-                author_names = [
-                    f"{a.get('given', '')} {a.get('family', '')}".strip()
-                    for a in real_authors[:3]
-                ]
-                return ("VERIFIED", {
-                    'real_title': re.sub(r'\s+', ' ', real_title).strip(),
-                    'real_authors': author_names
-                })
+        status_code, body = _urlopen_with_retry(url, timeout=12)
+        if status_code == 200:
+            data = json.loads(body)
+            message = data.get('message', {})
+            real_title = (message.get('title') or [''])[0]
+            sub = (message.get('subtitle') or [''])[0]
+            if sub and sub.lower() not in real_title.lower():
+                real_title = f"{real_title}: {sub}"
+            real_authors = message.get('author', [])
+            author_names = [
+                f"{a.get('given', '')} {a.get('family', '')}".strip()
+                for a in real_authors[:3]
+            ]
+            return ("VERIFIED", {
+                'real_title': re.sub(r'\s+', ' ', real_title).strip(),
+                'real_authors': author_names
+            })
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return ("FAKE", "DOI not found in CrossRef")
@@ -182,15 +207,16 @@ def main():
 
     for i, (doi, papers_group) in enumerate(unique_dois.items()):
         short_title = papers_group[0].get('title', '')[:35]
-        print(f"[{i+1}/{len(unique_dois)}] {doi or 'EMPTY'[:20]} ({short_title})...", end=" ", flush=True)
+        print(f"[{i+1}/{len(unique_dois)}] {(doi or 'EMPTY')[:20]} ({short_title})...", end=" ", flush=True)
 
-        if doi in cache:
+        if doi in cache and cache[doi].get('status') != 'ERROR':
             cached_hits += 1
             status, details = cache[doi]['status'], cache[doi]['details']
             print(f"cached ({status})")
         else:
             status, details = verify_single_doi(doi)
-            cache[doi] = {'status': status, 'details': details, 'checked_at': time.time()}
+            if status != 'ERROR':
+                cache[doi] = {'status': status, 'details': details, 'checked_at': time.time()}
             if status == "VERIFIED":
                 print("✓")
             elif status == "PREPRINT":

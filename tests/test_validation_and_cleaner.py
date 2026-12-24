@@ -175,3 +175,99 @@ def test_semanticscholar_provider_initialization():
     s2_monitor = LiteratureMonitor(provider="semanticscholar")
     assert s2_monitor.provider == "semanticscholar"
     assert s2_monitor.client is None
+
+
+def test_clean_jats_abstract_strips_title_and_fixes_punctuation(monitor):
+    raw = "<jats:title>Abstract</jats:title><jats:p>Objective . Decoding continuous hand kinematics &amp; grasping.</jats:p>"
+    clean = monitor._clean_jats_abstract(raw)
+    assert not clean.lower().startswith("abstract")
+    assert "Objective." in clean
+    assert "Objective ." not in clean
+    assert "kinematics & grasping." in clean
+
+
+def test_clean_summary_text_strips_markdown_and_abstract_prefix(monitor):
+    raw = "ABSTRACT This paper uses an **LSTM-based model** and __attention__ for decoding [1][2, 3] ."
+    clean = monitor._clean_summary_text(raw)
+    assert "**" not in clean
+    assert "__" not in clean
+    assert not clean.lower().startswith("abstract")
+    assert "[1]" not in clean
+    assert "[2, 3]" not in clean
+    assert "LSTM-based model" in clean
+    assert clean.endswith("decoding.")
+
+
+def test_truncate_text_word_boundary(monitor):
+    text = "Here we propose a dual-mode sensor that integrates resistive strain sensing and capacitive pressure sensing."
+    truncated = monitor._truncate_text(text, 85)
+    assert truncated.endswith("...")
+    assert not truncated.endswith("pre...")
+    assert truncated.startswith("Here we propose")
+    assert len(truncated) <= 88
+    assert monitor._truncate_text("Short text", 85) == "Short text"
+
+
+def test_normalize_category_preserves_and_or(monitor):
+    assert (
+        monitor._normalize_category("Stimulating peripheral nerve to enable hand and/or finger control")
+        == "Stimulating Peripheral Nerve to Enable Hand and/or Finger Control"
+    )
+
+
+def test_verify_doi_handles_429_as_transient_and_404_as_false(monitor):
+    from unittest.mock import MagicMock, patch
+
+    resp_429 = MagicMock(status_code=429, headers={})
+    resp_404 = MagicMock(status_code=404, headers={})
+
+    with patch("src.monitor.requests.get", return_value=resp_429), patch("src.monitor.time.sleep"):
+        assert monitor._verify_doi("10.1038/s41394-026-00748-y", expected_title="Any Title") is True
+
+    with patch("src.monitor.requests.get", return_value=resp_404), patch("src.monitor.time.sleep"):
+        assert monitor._verify_doi("10.1038/nonexistent-doi-0000") is False
+
+
+def test_exhausted_ai_provider_disables_llm_and_falls_back_to_openalex(monkeypatch):
+    from unittest.mock import MagicMock, patch
+
+    monkeypatch.setenv("PPLX_API_KEY", "fake-key")
+    mock_client = MagicMock()
+    err = RuntimeError("Error code: 401 - You exceeded your current quota")
+    mock_client.chat.completions.create.side_effect = err
+
+    with patch.object(LiteratureMonitor, "_get_client", return_value=mock_client):
+        ai_monitor = LiteratureMonitor(provider="perplexity", dry_run=True, skip_zotero=True)
+
+    ai_monitor.search_terms = ["Intracortical decoding", "EMG decoding"]
+    sample_oa = (
+        "Title: Chronic Intracortical Finger Decoding\n"
+        "Authors: Alice Smith; Bob Jones\n"
+        "DOI: 10.1088/1741-2552/test001\n"
+        "TRL: 4\n"
+        "Keywords: intracortical, decoding\n"
+        "Summary: Demonstrates stable finger decoding.\n"
+    )
+
+    with patch.object(ai_monitor, "_openalex_search", return_value=sample_oa) as mock_oa, \
+         patch.object(ai_monitor, "_verify_doi") as mock_verify:
+        term1, res1 = ai_monitor._deep_research_query("Intracortical decoding")
+        assert term1 == "Intracortical decoding"
+        assert "10.1088/1741-2552/test001" in res1
+        assert ai_monitor._llm_disabled is True
+        assert mock_client.chat.completions.create.call_count == 1
+
+        # Second call skips disabled LLM immediately
+        term2, res2 = ai_monitor._deep_research_query("EMG decoding")
+        assert term2 == "EMG decoding"
+        assert mock_client.chat.completions.create.call_count == 1
+        assert mock_oa.call_count == 2
+
+        parsed = ai_monitor._parse_response(res1, skip_remote_verify=True)
+        assert len(parsed) == 1
+        mock_verify.assert_not_called()
+
+        # Summary generation must also skip disabled LLM
+        summary = ai_monitor._generate_paper_summary(parsed[0])
+        assert summary == "Demonstrates stable finger decoding."
+        assert mock_client.chat.completions.create.call_count == 1

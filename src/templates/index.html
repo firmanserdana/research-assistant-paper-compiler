@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Biorobotics Literature Monitor</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d6efd'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
@@ -509,23 +510,23 @@
             <div class="col-lg-6 paper-card"
                 id="card-{{ (paper.doi or '')|lower|replace('/', '-')|replace('.', '-') }}"
                 data-category="{{ (paper.category or 'general biorobotics')|lower }}"
-                data-category-raw="{{ (paper.category or 'General Biorobotics')|replace('"', '&quot;') }}"
+                data-category-raw="{{ paper.category or 'General Biorobotics' }}"
                 data-trl="{{ paper.trl or 1 }}"
                 data-title="{{ (paper.title or '')|lower }}"
-                data-title-raw="{{ (paper.title or '')|replace('"', '&quot;') }}"
+                data-title-raw="{{ paper.title or '' }}"
                 data-date="{{ paper.archive_date or '2025-01-01' }}"
                 data-pubyear="{{ paper.pub_year or (paper.archive_date or '2025')[:4] }}"
-                data-venue="{{ (paper.venue or '')|replace('"', '&quot;') }}"
+                data-venue="{{ paper.venue or '' }}"
                 data-citations="{{ paper.citations or 0 }}"
                 data-velocity="{{ paper.citations_per_year or 0 }}"
                 data-modalities="{{ (paper.modalities or [])|join('|')|lower }}"
-                data-subject="{{ (paper.subject_tag or 'General Study')|replace('"', '&quot;') }}"
-                data-methods="{{ (paper.method_tags or [])|join(', ')|replace('"', '&quot;') }}"
-                data-tldr="{{ (paper.tldr or '')|replace('"', '&quot;') }}"
+                data-subject="{{ paper.subject_tag or 'General Study' }}"
+                data-methods="{{ (paper.method_tags or [])|join(', ') }}"
+                data-tldr="{{ paper.tldr or '' }}"
                 data-doi="{{ paper.doi or '' }}"
                 data-authors="{% if paper.authors is string %}{{ paper.authors }}{% else %}{{ paper.authors|join('; ') }}{% endif %}"
                 data-keywords="{% if paper.keywords is string %}{{ paper.keywords }}{% else %}{{ paper.keywords|join(', ') }}{% endif %}"
-                data-summary="{{ (paper.summary or '')|replace('"', '&quot;') }}"
+                data-summary="{{ paper.summary or '' }}"
                 data-pdf="{{ paper.pdf_url or '' }}">
                 <div class="card h-100 shadow-sm">
                     <div class="card-body d-flex flex-column">
@@ -766,12 +767,12 @@
                             <td>
                                 <div class="d-flex flex-column gap-1">
                                     {% if paper.doi %}
-                                    <a href="https://doi.org/{{ paper.doi }}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-primary py-0 px-1 small" title="Open DOI">
+                                    <a href="https://doi.org/{{ paper.doi }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary py-0 px-1 small" title="Open DOI">
                                         DOI
                                     </a>
                                     {% endif %}
                                     {% if paper.pdf_url %}
-                                    <a href="{{ paper.pdf_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-danger py-0 px-1 small" title="Open PDF">
+                                    <a href="{{ paper.pdf_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger py-0 px-1 small" title="Open PDF">
                                         PDF
                                     </a>
                                     {% endif %}
@@ -813,6 +814,24 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Safe localStorage helpers (privacy modes / restricted contexts)
+        function safeGetStorage(key, fallback) {
+            try {
+                const val = localStorage.getItem(key);
+                return val !== null ? val : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function safeSetStorage(key, val) {
+            try {
+                localStorage.setItem(key, val);
+            } catch (e) {
+                // Ignore storage quota or security errors
+            }
+        }
+
         // State
         let selectedCategory = 'all';
         let selectedTrl = 'all';
@@ -823,7 +842,12 @@
         let currentSort = 'date-desc';
         let showSavedOnly = false;
         let showOaOnly = false;
-        let savedPapers = new Set(JSON.parse(localStorage.getItem('saved_biorobotics_papers') || '[]'));
+        let savedPapers = new Set();
+        try {
+            savedPapers = new Set(JSON.parse(safeGetStorage('saved_biorobotics_papers', '[]')));
+        } catch (e) {
+            savedPapers = new Set();
+        }
 
         // Elements
         const searchInput = document.getElementById('search-input');
@@ -952,7 +976,7 @@
 
         // Theme management
         function initTheme() {
-            const savedTheme = localStorage.getItem('theme') || 'light';
+            const savedTheme = safeGetStorage('theme', 'light');
             document.documentElement.setAttribute('data-bs-theme', savedTheme);
             updateThemeIcon(savedTheme);
         }
@@ -961,7 +985,7 @@
             const current = document.documentElement.getAttribute('data-bs-theme');
             const target = current === 'dark' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-bs-theme', target);
-            localStorage.setItem('theme', target);
+            safeSetStorage('theme', target);
             updateThemeIcon(target);
         }
 
@@ -1009,7 +1033,7 @@
                     savedPapers.add(doi);
                     showToast('Saved to reading list! Personalized recommendations updated.');
                 }
-                localStorage.setItem('saved_biorobotics_papers', JSON.stringify([...savedPapers]));
+                safeSetStorage('saved_biorobotics_papers', JSON.stringify([...savedPapers]));
                 updateSavedUI();
 
                 if (showSavedOnly || currentSort === 'rec-desc') {
@@ -1141,8 +1165,12 @@
                 setViewMode('table');
             }
             if (params.has('sort')) {
-                currentSort = params.get('sort');
-                sortSelect.value = currentSort;
+                const candidateSort = params.get('sort');
+                const validSortOptions = new Set(Array.from(sortSelect.options).map(opt => opt.value));
+                if (validSortOptions.has(candidateSort)) {
+                    currentSort = candidateSort;
+                    sortSelect.value = currentSort;
+                }
             }
             if (params.get('saved') === '1' && savedFilterBtn) {
                 showSavedOnly = true;
@@ -1172,33 +1200,47 @@
             });
             if (activeModalityIndicator) {
                 if (selectedModality !== 'all') {
-                    activeModalityIndicator.innerHTML = `<i class="bi bi-funnel-fill me-1"></i>Modality: ${selectedModality} <a href="#" id="clear-modality-link" class="ms-1 text-decoration-none">&times;</a>`;
+                    activeModalityIndicator.replaceChildren();
+                    const icon = document.createElement('i');
+                    icon.className = 'bi bi-funnel-fill me-1';
+                    const label = document.createTextNode(`Modality: ${selectedModality} `);
+                    const clearModLink = document.createElement('a');
+                    clearModLink.href = '#';
+                    clearModLink.id = 'clear-modality-link';
+                    clearModLink.className = 'ms-1 text-decoration-none';
+                    clearModLink.textContent = '×';
+                    clearModLink.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        selectedModality = 'all';
+                        filterAndSortPapers();
+                    });
+                    activeModalityIndicator.append(icon, label, clearModLink);
                     activeModalityIndicator.classList.remove('d-none');
-                    const clearModLink = document.getElementById('clear-modality-link');
-                    if (clearModLink) {
-                        clearModLink.addEventListener('click', (e) => {
-                            e.preventDefault();
-                            selectedModality = 'all';
-                            filterAndSortPapers();
-                        });
-                    }
                 } else {
+                    activeModalityIndicator.replaceChildren();
                     activeModalityIndicator.classList.add('d-none');
                 }
             }
             if (activeYearIndicator) {
                 if (selectedPubYear !== 'all') {
-                    activeYearIndicator.innerHTML = `<i class="bi bi-calendar-event me-1"></i>Year: ${selectedPubYear} <a href="#" id="clear-year-link" class="ms-1 text-decoration-none">&times;</a>`;
+                    activeYearIndicator.replaceChildren();
+                    const icon = document.createElement('i');
+                    icon.className = 'bi bi-calendar-event me-1';
+                    const label = document.createTextNode(`Year: ${selectedPubYear} `);
+                    const clearYearLink = document.createElement('a');
+                    clearYearLink.href = '#';
+                    clearYearLink.id = 'clear-year-link';
+                    clearYearLink.className = 'ms-1 text-decoration-none';
+                    clearYearLink.textContent = '×';
+                    clearYearLink.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        selectedPubYear = 'all';
+                        filterAndSortPapers();
+                    });
+                    activeYearIndicator.append(icon, label, clearYearLink);
                     activeYearIndicator.classList.remove('d-none');
-                    const clearYearLink = document.getElementById('clear-year-link');
-                    if (clearYearLink) {
-                        clearYearLink.addEventListener('click', (e) => {
-                            e.preventDefault();
-                            selectedPubYear = 'all';
-                            filterAndSortPapers();
-                        });
-                    }
                 } else {
+                    activeYearIndicator.replaceChildren();
                     activeYearIndicator.classList.add('d-none');
                 }
             }
@@ -1221,7 +1263,7 @@
                 const modalities = (card.dataset.modalities || '').split('|');
                 const cardText = card.textContent.toLowerCase() + ' ' + fullAuthors + ' ' + venue;
 
-                let categoryMatch = (selectedCategory === 'all') || category.includes(selectedCategory);
+                let categoryMatch = (selectedCategory === 'all') || (category === selectedCategory);
 
                 let trlMatch = true;
                 if (selectedTrl === '1-3') {
@@ -1233,7 +1275,13 @@
                 }
 
                 let modalityMatch = (selectedModality === 'all') || modalities.includes(selectedModality);
-                let yearMatch = (selectedPubYear === 'all') || (pubyear === selectedPubYear);
+                let yearMatch = true;
+                if (selectedPubYear === '≤2017') {
+                    const py = parseInt(pubyear, 10);
+                    yearMatch = !isNaN(py) && py <= 2017;
+                } else if (selectedPubYear !== 'all') {
+                    yearMatch = (pubyear === selectedPubYear);
+                }
                 let searchMatch = !searchQuery || cardText.includes(searchQuery);
                 let savedMatch = !showSavedOnly || (doi && savedPapers.has(doi));
                 let oaMatch = !showOaOnly || Boolean(pdf);
@@ -1287,8 +1335,12 @@
             resultsCount.textContent = `Showing ${visibleCount} of ${paperCards.length} papers`;
             if (visibleCount === 0) {
                 noResults.classList.remove('d-none');
+                if (matrixWrapper) matrixWrapper.classList.add('d-none');
             } else {
                 noResults.classList.add('d-none');
+                if (viewMode === 'table' && matrixWrapper) {
+                    matrixWrapper.classList.remove('d-none');
+                }
             }
 
             syncUrlParams();
@@ -1457,7 +1509,7 @@
 
                 visible.forEach((card, idx) => {
                     const title = card.dataset.titleRaw || card.dataset.title || '';
-                    const authors = (card.dataset.authors || 'Unknown').replace(/;/g, ' and ');
+                    const authors = (card.dataset.authors || 'Unknown').replace(/\s*;\s*/g, ' and ');
                     const doi = card.dataset.doi || '';
                     const year = card.dataset.pubyear || (card.dataset.date || today).slice(0, 4);
                     const journal = card.dataset.venue || card.dataset.categoryRaw || card.dataset.category || 'General Biorobotics';

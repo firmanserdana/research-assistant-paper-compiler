@@ -109,3 +109,52 @@ def test_create_archive_file_merges_same_day_runs(monitor, tmp_path):
     assert '10.1000/second.2' in dois
 
 
+def test_site_autoescaping_security_and_preserve_new_count(monitor, tmp_path):
+    from datetime import datetime
+
+    out_dir = str(tmp_path)
+    today_iso = datetime.now().isoformat()
+    with open(os.path.join(out_dir, 'update.json'), 'w', encoding='utf-8') as f:
+        json.dump({"timestamp": today_iso, "new_count": 7, "total_count": 1}, f)
+
+    evil_paper = [{
+        'title': 'Paper "Quoted" <script>alert(1)</script>',
+        'authors': ['Alice <One>', 'Bob Two'],
+        'doi': '10.1000/xss.test',
+        'trl': 4,
+        'keywords': ['EMG', '<b>bold</b>'],
+        'summary': 'ABSTRACT Uses **neural decoding** and <img src=x onerror=alert(2)> [1].',
+        'category': 'Stimulating peripheral nerve to enable hand and/or finger control'
+    }]
+
+    monitor.generate_site(new_papers=evil_paper, output_dir=out_dir)
+    with open(os.path.join(out_dir, 'index.html'), 'r', encoding='utf-8') as f:
+        html = f.read()
+
+    # Inline SVG favicon present
+    assert 'rel="icon" type="image/svg+xml"' in html
+    # Jinja2 autoescaping active without double-escaping quotes
+    assert "<script>alert(1)</script>" not in html
+    assert "<img src=x onerror=alert(2)>" not in html
+    assert "&amp;quot;" not in html
+    assert "**neural decoding**" not in html
+    assert "Hand and/or Finger Control" in html
+    assert 'data-category-raw="Stimulating Peripheral Nerve to Enable Hand and/or Finger Control"' in html
+    assert "And/or" not in "".join(
+        line for line in html.splitlines() if "data-category-raw=" in line or "data-category=" in line
+    )
+    # <=2017 filter logic and safe DOM indicator construction present
+    assert "selectedPubYear === '≤2017'" in html
+    assert "activeModalityIndicator.innerHTML" not in html
+    assert "activeYearIndicator.innerHTML" not in html
+    assert "createTextNode" in html
+
+    # preserve_new_count preserves same-day new_count when regenerating with new_papers=[]
+    with open(os.path.join(out_dir, 'update.json'), 'w', encoding='utf-8') as f:
+        json.dump({"timestamp": today_iso, "new_count": 5, "total_count": 10}, f)
+    monitor.generate_site(new_papers=[], output_dir=out_dir, preserve_new_count=True)
+    with open(os.path.join(out_dir, 'update.json'), 'r', encoding='utf-8') as f:
+        preserved = json.load(f)
+    assert preserved['new_count'] == 5
+
+

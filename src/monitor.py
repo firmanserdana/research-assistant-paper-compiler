@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 from difflib import SequenceMatcher
 from concurrent.futures import ThreadPoolExecutor
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 # Setup logging
 logging.basicConfig(
@@ -21,6 +21,12 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger('literature_monitor')
+
+CONTACT_EMAIL = "firmanserdana@users.noreply.github.com"
+USER_AGENT = (
+    "BioroboticsLiteratureMonitor/2.1 "
+    f"(https://github.com/firmanserdana/research-assistant-paper-compiler; mailto:{CONTACT_EMAIL})"
+)
 
 # DOI regex pattern for standard DOIs
 DOI_REGEX = re.compile(r'10\.\d{4,9}/[-._;()/:A-Za-z0-9]+')
@@ -78,6 +84,8 @@ class LiteratureMonitor:
         self.skip_zotero = skip_zotero
         self.include_arxiv = include_arxiv
         self.generate_site_only = False
+        self._llm_disabled = False
+        self._bibliographic_terms = set()
 
         # Resolve "auto" provider based on available environment variables
         if provider == "auto":
@@ -138,7 +146,46 @@ class LiteratureMonitor:
         templates_dir = os.path.join(os.path.dirname(__file__), 'templates')
         if not os.path.exists(templates_dir):
             templates_dir = 'src/templates'
-        self.template_env = Environment(loader=FileSystemLoader(templates_dir))
+        self.template_env = Environment(
+            loader=FileSystemLoader(templates_dir),
+            autoescape=select_autoescape(['html', 'xml'])
+        )
+
+    def _request_with_retry(self, url, params=None, headers=None, timeout=20, max_retries=3):
+        """Perform an HTTP GET request with polite User-Agent and retry/backoff on 429/5xx."""
+        merged_headers = {"User-Agent": USER_AGENT}
+        if headers:
+            merged_headers.update(headers)
+
+        retry_statuses = (429, 500, 502, 503, 504)
+        last_exc = None
+        for attempt in range(max_retries):
+            try:
+                response = requests.get(url, params=params, headers=merged_headers, timeout=timeout)
+                status = getattr(response, "status_code", 200)
+                if status in retry_statuses and attempt < max_retries - 1:
+                    retry_after = None
+                    resp_headers = getattr(response, "headers", None) or {}
+                    ra_val = resp_headers.get("Retry-After")
+                    if ra_val is not None:
+                        try:
+                            retry_after = min(10.0, max(0.5, float(ra_val)))
+                        except (TypeError, ValueError):
+                            retry_after = None
+                    wait = retry_after if retry_after is not None else float(2 ** attempt)
+                    logger.warning(f"HTTP {status} for {url}; retrying in {wait:.1f}s ({attempt + 1}/{max_retries})")
+                    time.sleep(wait)
+                    continue
+                return response
+            except requests.RequestException as e:
+                last_exc = e
+                if attempt < max_retries - 1:
+                    wait = float(2 ** attempt)
+                    logger.warning(f"Request error for {url} ({e}); retrying in {wait:.1f}s ({attempt + 1}/{max_retries})")
+                    time.sleep(wait)
+                    continue
+                raise
+        raise last_exc  # pragma: no cover
 
     def _check_environment(self, required_vars):
         """Check if all required environment variables are set."""
@@ -179,45 +226,83 @@ class LiteratureMonitor:
 
     def _call_llm(self, prompt, system_prompt=None, max_tokens=1500, temperature=0.2):
         """Unified LLM call supporting Anthropic and OpenAI-compatible APIs."""
-        if not self.client:
+        if not self.client or self._llm_disabled:
             return None
 
-        if self.provider == "anthropic":
-            messages = [{"role": "user", "content": prompt}]
-            kwargs = {
-                "model": self.model,
-                "messages": messages,
-                "max_tokens": max_tokens,
-                "temperature": temperature,
-            }
-            if system_prompt:
-                kwargs["system"] = system_prompt
-            response = self.client.messages.create(**kwargs)
-            return response.content[0].text
-        else:
-            messages = []
-            if system_prompt:
-                messages.append({"role": "system", "content": system_prompt})
-            messages.append({"role": "user", "content": prompt})
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=messages,
-                temperature=temperature,
-                max_tokens=max_tokens
-            )
-            return response.choices[0].message.content
+        try:
+            if self.provider == "anthropic":
+                messages = [{"role": "user", "content": prompt}]
+                kwargs = {
+                    "model": self.model,
+                    "messages": messages,
+                    "max_tokens": max_tokens,
+                    "temperature": temperature,
+                }
+                if system_prompt:
+                    kwargs["system"] = system_prompt
+                response = self.client.messages.create(**kwargs)
+                return response.content[0].text
+            else:
+                messages = []
+                if system_prompt:
+                    messages.append({"role": "system", "content": system_prompt})
+                messages.append({"role": "user", "content": prompt})
+                response = self.client.chat.completions.create(
+                    model=self.model,
+                    messages=messages,
+                    temperature=temperature,
+                    max_tokens=max_tokens
+                )
+                return response.choices[0].message.content
+        except Exception as e:
+            err_msg = str(e).lower()
+            status_code = getattr(e, "status_code", None)
+            if status_code in (401, 402, 403) or any(
+                tok in err_msg for tok in ("401", "402", "403", "unauthorized", "quota", "credit", "insufficient")
+            ):
+                if not self._llm_disabled:
+                    logger.warning(f"Disabling {self.provider} LLM for remaining calls due to auth/quota error: {e}")
+                self._llm_disabled = True
+            raise
+
+    def _truncate_text(self, text, max_len=450):
+        """Truncate text cleanly on a word boundary without cutting mid-word."""
+        if not text or len(text) <= max_len:
+            return text or ""
+        return text[:max_len].rsplit(' ', 1)[0].rstrip(' ,;:-') + '...'
 
     def _clean_jats_abstract(self, raw_abstract):
         """Clean JATS XML / HTML tags and decode entities from Crossref abstracts."""
         if not raw_abstract:
             return ""
-        # Remove XML/HTML tags
-        clean = re.sub(r'<[^>]+>', ' ', raw_abstract)
+        # Remove leading JATS Abstract/Summary title element before stripping tags
+        clean = re.sub(
+            r'<jats:title>\s*(?:abstract|summary)\s*</jats:title>',
+            ' ',
+            raw_abstract,
+            flags=re.IGNORECASE
+        )
+        # Remove remaining XML/HTML tags
+        clean = re.sub(r'<[^>]+>', ' ', clean)
         # Unescape HTML entities
         clean = html.unescape(clean)
-        # Normalize whitespace
+        # Normalize whitespace and collapse spaces before punctuation
         clean = re.sub(r'\s+', ' ', clean).strip()
+        clean = re.sub(r'\s+([.,;:])', r'\1', clean)
+        # Strip leading literal "Abstract" / "ABSTRACT:" prefix
+        clean = re.sub(r'^(?:abstract|summary)\b[:.\s-]*', '', clean, flags=re.IGNORECASE).strip()
         return clean
+
+    def _clean_summary_text(self, text):
+        """Normalize paper summaries by stripping Markdown bold markers, Abstract prefixes, and citation brackets."""
+        if not text or not isinstance(text, str):
+            return ""
+        cleaned = re.sub(r'\*\*([^*]+)\*\*', r'\1', text)
+        cleaned = re.sub(r'__([^_]+)__', r'\1', cleaned)
+        cleaned = self._clean_citation_artifacts(cleaned)
+        cleaned = re.sub(r'^(?:abstract|summary)\b[:.\s-]*', '', cleaned, flags=re.IGNORECASE).strip()
+        cleaned = re.sub(r'\s+([.,;:])', r'\1', cleaned)
+        return re.sub(r'\s+', ' ', cleaned).strip()
 
     def _normalize_doi(self, doi):
         """
@@ -337,11 +422,7 @@ class LiteratureMonitor:
 
         try:
             url = f"https://api.crossref.org/works/{doi}"
-            response = requests.get(
-                url,
-                timeout=10,
-                headers={'User-Agent': 'LiteratureMonitor/1.0 (mailto:contact@example.com)'}
-            )
+            response = self._request_with_retry(url, timeout=10)
             if response.status_code == 200:
                 data = response.json().get('message', {})
                 titles = data.get('title', [])
@@ -358,6 +439,9 @@ class LiteratureMonitor:
                             return False
                     logger.info(f"DOI verified: {doi}")
                     return True
+            if response.status_code == 429 or response.status_code >= 500:
+                logger.warning(f"Transient DOI verification status {response.status_code} for {doi}; keeping paper.")
+                return True
             logger.warning(f"DOI verification failed (status {response.status_code}): {doi}")
             return False
         except requests.RequestException as e:
@@ -425,16 +509,15 @@ class LiteratureMonitor:
     def _openalex_search(self, term, rows=15, filter_str="from_publication_date:2021-01-01,type:article"):
         """Find recent scholarly works via the keyless OpenAlex API with abstracts, citations, and OA PDFs."""
         try:
-            response = requests.get(
+            response = self._request_with_retry(
                 "https://api.openalex.org/works",
                 params={
                     "search": term,
                     "filter": filter_str,
                     "per-page": rows,
-                    "mailto": "literature-monitor@example.com"
+                    "mailto": CONTACT_EMAIL
                 },
                 timeout=25,
-                headers={"User-Agent": "LiteratureMonitor/2.0 (mailto:literature-monitor@example.com)"},
             )
             response.raise_for_status()
             items = response.json().get("results", [])
@@ -489,7 +572,7 @@ class LiteratureMonitor:
                     f"Keywords: {', '.join(keywords)}"
                 ]
                 if clean_abstract:
-                    snippet = clean_abstract[:450] + ("..." if len(clean_abstract) > 450 else "")
+                    snippet = self._truncate_text(clean_abstract, 450)
                     record_lines.append(f"Summary: {snippet}")
                 if pdf_url:
                     record_lines.append(f"PDF: {pdf_url}")
@@ -505,12 +588,12 @@ class LiteratureMonitor:
     def _semanticscholar_search(self, term, rows=15):
         """Find scholarly works via Semantic Scholar Graph API with TL;DRs, citations, and OpenAlex fallback."""
         try:
-            headers = {"User-Agent": "LiteratureMonitor/2.0 (mailto:literature-monitor@example.com)"}
+            headers = {}
             s2_key = os.getenv("S2_API_KEY")
             if s2_key:
                 headers["x-api-key"] = s2_key
 
-            response = requests.get(
+            response = self._request_with_retry(
                 "https://api.semanticscholar.org/graph/v1/paper/search",
                 params={
                     "query": term,
@@ -573,7 +656,7 @@ class LiteratureMonitor:
                     f"Keywords: {', '.join(keywords)}"
                 ]
                 if summary_text:
-                    snippet = summary_text[:450] + ("..." if len(summary_text) > 450 else "")
+                    snippet = self._truncate_text(summary_text, 450)
                     record_lines.append(f"Summary: {snippet}")
                 if pdf_url:
                     record_lines.append(f"PDF: {pdf_url}")
@@ -588,18 +671,35 @@ class LiteratureMonitor:
             logger.warning(f"Semantic Scholar unavailable for '{term}' ({e}); falling back to OpenAlex...")
             return self._openalex_search(term, rows=rows)
 
+    def _bibliographic_fallback(self, term):
+        """Fallback to keyless OpenAlex first, then Crossref, marking the term as bibliographically verified."""
+        self._bibliographic_terms.add(term)
+        rows = self.limit or 15
+        result = self._openalex_search(term, rows=rows)
+        if result:
+            return result
+        return self._crossref_search(term, rows=rows)
+
     def _deep_research_query(self, term):
         """Query AI provider, arXiv, OpenAlex, Semantic Scholar, or Crossref for recent papers on a specific term."""
         try:
             logger.info(f"Researching term: {term}")
             if self.provider == "arxiv":
+                self._bibliographic_terms.add(term)
                 return (term, self._arxiv_search(term, max_results=self.limit or 10))
             elif self.provider == "openalex":
+                self._bibliographic_terms.add(term)
                 return (term, self._openalex_search(term, rows=self.limit or 15))
             elif self.provider == "semanticscholar":
+                self._bibliographic_terms.add(term)
                 return (term, self._semanticscholar_search(term, rows=self.limit or 15))
             elif self.provider == "crossref":
+                self._bibliographic_terms.add(term)
                 return (term, self._crossref_search(term, rows=self.limit or 15))
+
+            if self._llm_disabled:
+                logger.info(f"Skipping disabled {self.provider} LLM for '{term}'; using OpenAlex/Crossref fallback.")
+                return (term, self._bibliographic_fallback(term))
 
             prompt = f"""Provide recent peer-reviewed papers about {term} 
 in biomedical engineering and robotics. Include DOI (without URL prefix), TRL (1-9), and technical keywords.
@@ -624,16 +724,16 @@ IMPORTANT:
             )
 
             if not response_content:
-                logger.warning(f"Empty AI response for {term}; falling back to Crossref.")
-                return (term, self._crossref_search(term))
+                logger.warning(f"Empty AI response for {term}; falling back to OpenAlex/Crossref.")
+                return (term, self._bibliographic_fallback(term))
 
             return (term, response_content)
         except Exception as e:
-            logger.warning(f"AI search failed for {term}; using Crossref fallback: {e}")
+            logger.warning(f"AI search failed for {term}; using OpenAlex/Crossref fallback: {e}")
             try:
-                return (term, self._crossref_search(term))
+                return (term, self._bibliographic_fallback(term))
             except Exception as fallback_error:
-                logger.error(f"Crossref search failed for {term}: {fallback_error}")
+                logger.error(f"Bibliographic fallback search failed for {term}: {fallback_error}")
                 return (term, "")
 
     def _arxiv_search(self, term, max_results=10):
@@ -658,8 +758,7 @@ IMPORTANT:
                 f"search_query={query_expr}&start=0&max_results={fetch_count}"
                 f"&sortBy=relevance&sortOrder=descending"
             )
-            headers = {"User-Agent": "LiteratureMonitor/2.0 (mailto:literature-monitor@example.com)"}
-            response = requests.get(url, timeout=10, headers=headers)
+            response = self._request_with_retry(url, timeout=10)
             response.raise_for_status()
 
             root = ET.fromstring(response.content)
@@ -719,7 +818,7 @@ IMPORTANT:
                     f"Keywords: {', '.join(keywords)}",
                 ]
                 if summary:
-                    record_lines.append(f"Summary: {summary[:500]}")
+                    record_lines.append(f"Summary: {self._truncate_text(summary, 500)}")
                 if pdf_url:
                     record_lines.append(f"PDF: {pdf_url}")
 
@@ -740,16 +839,16 @@ IMPORTANT:
     def _crossref_search(self, term, rows=20):
         """Find recent scholarly works through Crossref without an API key, filtered for biorobotics relevance."""
         try:
-            response = requests.get(
+            response = self._request_with_retry(
                 "https://api.crossref.org/works",
                 params={
                     "query.bibliographic": term,
                     "filter": "from-pub-date:2021-01-01,type:journal-article",
                     "rows": rows,
-                    "select": "title,author,DOI,published,subject,abstract,link"
+                    "select": "title,author,DOI,published,subject,abstract,link,container-title,is-referenced-by-count",
+                    "mailto": CONTACT_EMAIL
                 },
                 timeout=25,
-                headers={"User-Agent": "LiteratureMonitor/1.0 (mailto:contact@example.com)"},
             )
             response.raise_for_status()
             items = response.json().get("message", {}).get("items", [])
@@ -792,6 +891,19 @@ IMPORTANT:
                     elif doi.startswith("10.1101/"):
                         pdf_url = f"https://www.biorxiv.org/content/{doi}.full.pdf"
 
+                venue = ((item.get("container-title") or [""])[0] or "").strip()
+                pub_parts = (item.get("published") or {}).get("date-parts") or [[]]
+                pub_year = str(pub_parts[0][0]) if pub_parts and pub_parts[0] else ""
+                citations = int(item.get("is-referenced-by-count") or 0)
+                if not hasattr(self, "_runtime_scholarly_cache"):
+                    self._runtime_scholarly_cache = {}
+                self._runtime_scholarly_cache[doi.lower()] = {
+                    "pub_year": pub_year,
+                    "venue": venue,
+                    "citations": citations,
+                    "oa_url": pdf_url,
+                }
+
                 est_trl = self._estimate_trl(title, clean_abstract, keywords, current_trl=2)
 
                 record_lines = [
@@ -803,7 +915,7 @@ IMPORTANT:
                 ]
                 if clean_abstract:
                     # Use abstract as summary if available
-                    snippet = clean_abstract[:450] + ("..." if len(clean_abstract) > 450 else "")
+                    snippet = self._truncate_text(clean_abstract, 450)
                     record_lines.append(f"Summary: {snippet}")
                 if pdf_url:
                     record_lines.append(f"PDF: {pdf_url}")
@@ -816,7 +928,7 @@ IMPORTANT:
             logger.error(f"Crossref query error for {term}: {e}")
             return ""
 
-    def _parse_response(self, content):
+    def _parse_response(self, content, skip_remote_verify=False):
         """Parse papers from AI, arXiv, or Crossref formatted response text."""
         papers = []
         current = {}
@@ -914,9 +1026,9 @@ IMPORTANT:
                 elif p_doi.startswith('10.1101/'):
                     p['pdf_url'] = f"https://www.biorxiv.org/content/{p.get('doi')}.full.pdf"
 
-        return [p for p in papers if self._validate(p)]
+        return [p for p in papers if self._validate(p, skip_remote_verify=skip_remote_verify)]
 
-    def _validate(self, paper):
+    def _validate(self, paper, skip_remote_verify=False):
         """Validate that a paper has required fields and valid DOI."""
         title = paper.get('title', '').strip()
         doi = self._normalize_doi(paper.get('doi', ''))
@@ -943,7 +1055,11 @@ IMPORTANT:
                 return False
 
         # Verify DOI and title match against Crossref when using AI provider
-        if self.provider not in ("crossref", "arxiv", "openalex", "semanticscholar") and not any(pre in doi for pre in ['10.48550/', '10.1101/', '10.31219/', 'arXiv']):
+        if (
+            not skip_remote_verify
+            and self.provider not in ("crossref", "arxiv", "openalex", "semanticscholar")
+            and not any(pre in doi for pre in ['10.48550/', '10.1101/', '10.31219/', 'arXiv'])
+        ):
             if not self._verify_doi(doi, expected_title=title):
                 logger.warning(f"Rejecting paper with unverified or mismatched DOI: {title} ({doi})")
                 return False
@@ -1094,7 +1210,7 @@ IMPORTANT:
         for w in words:
             if w.upper() in ('EMG', 'EEG', 'TRL', 'AI', 'DOI'):
                 normalized.append(w.upper())
-            elif w.lower() in ('on', 'and', 'or', 'to', 'in', 'the', 'for', 'with', 'of'):
+            elif w.lower() in ('on', 'and', 'or', 'and/or', 'to', 'in', 'the', 'for', 'with', 'of'):
                 normalized.append(w.lower())
             else:
                 normalized.append(w.capitalize())
@@ -1134,9 +1250,9 @@ IMPORTANT:
 
     def _generate_paper_summary(self, paper):
         """Generate an informative summary for a paper using AI or metadata fallback."""
-        if not self.client:
+        if not self.client or self._llm_disabled:
             if paper.get('summary'):
-                return paper['summary']
+                return self._clean_summary_text(paper['summary'])
             kw = ', '.join(paper.get('keywords', [])[:3])
             return f"Recent research in {paper.get('category', 'biorobotics')} addressing {paper.get('title', '').rstrip('.')}. Key topics: {kw}."
 
@@ -1304,13 +1420,14 @@ Focus on the core engineering innovation, method, and impact for biomedical robo
             for paper in papers[:max_items]:
                 title = html.escape(paper.get('title', 'Untitled Paper'))
                 doi = paper.get('doi', '')
-                link = f"https://doi.org/{doi}" if doi else site_url
+                doi_escaped = html.escape(doi, quote=True)
+                link = f"https://doi.org/{doi_escaped}" if doi else html.escape(site_url, quote=True)
                 guid = link
                 category = html.escape(paper.get('category', 'General Biorobotics'))
                 authors = html.escape('; '.join(paper.get('authors', [])))
                 summary = html.escape(paper.get('summary', ''))
                 trl = paper.get('trl', 1)
-                pdf_url = paper.get('pdf_url', '')
+                pdf_url = html.escape(paper.get('pdf_url', ''), quote=True)
 
                 archive_date = paper.get('archive_date', '')
                 pub_date = build_date
@@ -1328,11 +1445,12 @@ Focus on the core engineering innovation, method, and impact for biomedical robo
                 if summary:
                     description_parts.append(f"<p><strong>Summary:</strong> {summary}</p>")
                 if doi:
-                    description_parts.append(f"<p><strong>DOI:</strong> <a href=\"https://doi.org/{doi}\">{doi}</a></p>")
+                    description_parts.append(f"<p><strong>DOI:</strong> <a href=\"https://doi.org/{doi_escaped}\">{doi_escaped}</a></p>")
                 if pdf_url:
                     description_parts.append(f"<p><strong>PDF:</strong> <a href=\"{pdf_url}\">Open Access PDF</a></p>")
 
-                desc_cdata = f"<![CDATA[{''.join(description_parts)}]]>"
+                desc_raw = ''.join(description_parts).replace(']]>', ']]]]><![CDATA[>')
+                desc_cdata = f"<![CDATA[{desc_raw}]]>"
 
                 item_xml = f"""    <item>
       <title>{title}</title>
@@ -1390,6 +1508,86 @@ Focus on the core engineering innovation, method, and impact for biomedical robo
                 except Exception as e:
                     logger.warning(f"Failed to update scholarly metadata cache: {e}")
         return cache
+
+    def _enrich_missing_scholarly_metadata(self, unique_papers, scholarly_cache, cache_path="scholarly_metadata_cache.json"):
+        """Batch-fetch missing bibliometric metadata (venue, pub_year, citations, OA PDF, abstract) from OpenAlex."""
+        missing_dois = []
+        seen = set()
+        for p in unique_papers:
+            doi = (p.get("doi") or "").strip()
+            doi_l = doi.lower()
+            if doi and doi_l not in scholarly_cache and doi_l not in seen:
+                missing_dois.append(doi)
+                seen.add(doi_l)
+
+        if not missing_dois:
+            return scholarly_cache
+
+        logger.info(f"Enriching {len(missing_dois)} papers missing from {cache_path} via OpenAlex...")
+        updated = False
+        abstracts_by_doi = {}
+
+        for i in range(0, len(missing_dois), 25):
+            batch = missing_dois[i:i + 25]
+            doi_filter = "|".join(f"https://doi.org/{d}" for d in batch)
+            try:
+                response = self._request_with_retry(
+                    "https://api.openalex.org/works",
+                    params={
+                        "filter": f"doi:{doi_filter}",
+                        "per-page": 50,
+                        "mailto": CONTACT_EMAIL,
+                    },
+                    timeout=25,
+                )
+                response.raise_for_status()
+                results = response.json().get("results", [])
+                for item in results:
+                    raw_doi = (item.get("doi") or "").replace("https://doi.org/", "").strip()
+                    norm_doi = self._normalize_doi(raw_doi)
+                    if not norm_doi:
+                        continue
+                    doi_l = norm_doi.lower()
+                    loc = item.get("primary_location") or {}
+                    oa = item.get("open_access") or {}
+                    pdf_url = loc.get("pdf_url") or oa.get("oa_url") or ""
+                    if not pdf_url and doi_l.startswith("10.48550/arxiv."):
+                        pdf_url = f"https://arxiv.org/pdf/{doi_l.split('arxiv.')[-1]}.pdf"
+                    venue = ((loc.get("source") or {}).get("display_name") or "").strip()
+                    pub_year = str(item.get("publication_year") or "")
+                    citations = int(item.get("cited_by_count") or 0)
+                    scholarly_cache[doi_l] = {
+                        "pub_year": pub_year,
+                        "venue": venue or ("arXiv" if "arxiv" in doi_l else ""),
+                        "citations": citations,
+                        "oa_url": pdf_url,
+                    }
+                    updated = True
+                    clean_abs = self._reconstruct_openalex_abstract(item.get("abstract_inverted_index"))
+                    if clean_abs:
+                        abstracts_by_doi[doi_l] = self._truncate_text(clean_abs, 450)
+            except Exception as e:
+                logger.warning(f"OpenAlex batch enrichment failed for batch {i // 25 + 1}: {e}")
+
+        if abstracts_by_doi:
+            for p in unique_papers:
+                doi_l = (p.get("doi") or "").lower()
+                cur_sum = (p.get("summary") or "").strip()
+                if (
+                    doi_l in abstracts_by_doi
+                    and (not cur_sum or cur_sum.startswith("Technical research in ") or cur_sum.startswith("Recent research in "))
+                ):
+                    p["summary"] = abstracts_by_doi[doi_l]
+
+        if updated:
+            try:
+                with open(cache_path, "w", encoding="utf-8") as f:
+                    json.dump(scholarly_cache, f, indent=2)
+                logger.info(f"Updated {cache_path} with OpenAlex metadata ({len(scholarly_cache)} total entries).")
+            except Exception as e:
+                logger.warning(f"Failed to save enriched scholarly metadata cache: {e}")
+
+        return scholarly_cache
 
     def _extract_modalities(self, paper):
         """
@@ -1567,7 +1765,7 @@ Focus on the core engineering innovation, method, and impact for biomedical robo
         except Exception as e:
             logger.warning(f"Webhook notification failed: {e}")
 
-    def generate_site(self, new_papers, output_dir='docs'):
+    def generate_site(self, new_papers, output_dir='docs', preserve_new_count=False, write_summary=True):
         """Generate the HTML site, update.json, and RSS feed with all papers."""
         try:
             os.makedirs(output_dir, exist_ok=True)
@@ -1616,6 +1814,10 @@ Focus on the core engineering innovation, method, and impact for biomedical robo
 
             unique_papers = list(papers_by_doi.values())
 
+            # Batch-enrich any archive DOIs missing from scholarly_metadata_cache when building live docs/
+            if output_dir == 'docs' and not self.dry_run:
+                scholarly_cache = self._enrich_missing_scholarly_metadata(unique_papers, scholarly_cache)
+
             # Enrich every unique paper with OpenAlex/Crossref bibliometrics, evidence TRL, TL;DR, and study modalities
             trl_buckets = {"basic": 0, "prototype": 0, "clinical": 0}
             modality_counts = {}
@@ -1629,6 +1831,11 @@ Focus on the core engineering innovation, method, and impact for biomedical robo
             for p in unique_papers:
                 doi_key = p['doi'].lower()
                 meta = scholarly_cache.get(doi_key, {})
+
+                # Normalize category capitalization & clean summary text (strip markdown bold / Abstract prefix)
+                p['category'] = self._normalize_category(p.get('category', 'General Biorobotics'))
+                if p.get('summary'):
+                    p['summary'] = self._clean_summary_text(p['summary'])
 
                 # Enrich publication year, venue, citations, and Open Access PDF
                 fallback_year = (p.get('archive_date') or '2025')[:4]
@@ -1709,6 +1916,21 @@ Focus on the core engineering innovation, method, and impact for biomedical robo
                 "oa_count": oa_count,
             }
 
+            index_path = os.path.join(output_dir, 'index.html')
+            update_path = os.path.join(output_dir, 'update.json')
+            rss_path = os.path.join(output_dir, 'feed.xml')
+
+            effective_new_count = len(new_papers)
+            if preserve_new_count and not new_papers and os.path.exists(update_path):
+                try:
+                    with open(update_path, 'r', encoding='utf-8') as uf:
+                        prev_update = json.load(uf)
+                    today_prefix = datetime.now().strftime("%Y-%m-%d")
+                    if str(prev_update.get("timestamp", "")).startswith(today_prefix):
+                        effective_new_count = int(prev_update.get("new_count") or 0)
+                except Exception as e:
+                    logger.warning(f"Could not preserve previous new_count from {update_path}: {e}")
+
             # Render template
             template = self.template_env.get_template('index.html')
             html_content = template.render(
@@ -1716,13 +1938,9 @@ Focus on the core engineering innovation, method, and impact for biomedical robo
                 categories=categories_map,
                 analytics=analytics,
                 updated=datetime.now().strftime("%Y-%m-%d %H:%M"),
-                count=len(new_papers),
+                count=effective_new_count,
                 total=len(unique_papers)
             )
-
-            index_path = os.path.join(output_dir, 'index.html')
-            update_path = os.path.join(output_dir, 'update.json')
-            rss_path = os.path.join(output_dir, 'feed.xml')
 
             with open(index_path, 'w', encoding='utf-8') as f:
                 f.write(html_content)
@@ -1731,7 +1949,7 @@ Focus on the core engineering innovation, method, and impact for biomedical robo
             with open(update_path, 'w', encoding='utf-8') as f:
                 json.dump({
                     "timestamp": datetime.now().isoformat(),
-                    "new_count": len(new_papers),
+                    "new_count": effective_new_count,
                     "total_count": len(unique_papers),
                     "total_citations": total_citations,
                     "oa_count": oa_count,
@@ -1744,10 +1962,10 @@ Focus on the core engineering innovation, method, and impact for biomedical robo
             self._generate_rss_feed(unique_papers, output_path=rss_path)
 
             # Emit GitHub Actions Job Summary if running in CI
-            if output_dir == 'docs':
+            if output_dir == 'docs' and write_summary:
                 self._write_github_step_summary(new_papers, unique_papers, categories_map, analytics)
 
-            logger.info(f"Generated site with {len(new_papers)} new papers and {len(unique_papers)} total papers")
+            logger.info(f"Generated site with {effective_new_count} new papers and {len(unique_papers)} total papers")
             return len(unique_papers)
         except Exception as e:
             logger.error(f"Failed to generate site: {str(e)}")
@@ -1799,14 +2017,14 @@ Focus on the core engineering innovation, method, and impact for biomedical robo
                     results.append((term, self._arxiv_search(term, max_results=self.limit or 5)))
 
             for term, response_text in results:
-                if not response_text:
-                    continue
-
-                parsed_papers = self._parse_response(response_text)
-                if not parsed_papers and self.provider not in ("openalex", "crossref", "arxiv", "semanticscholar"):
+                is_bib = (term in self._bibliographic_terms) or (
+                    self.provider in ("crossref", "arxiv", "openalex", "semanticscholar")
+                )
+                parsed_papers = self._parse_response(response_text, skip_remote_verify=is_bib) if response_text else []
+                if not parsed_papers and self.provider not in ("openalex", "arxiv"):
                     logger.warning(f"No verified papers from {self.provider} for '{term}'; falling back to OpenAlex.")
                     fallback_text = self._openalex_search(term, rows=self.limit or 10)
-                    parsed_papers = self._parse_response(fallback_text) if fallback_text else []
+                    parsed_papers = self._parse_response(fallback_text, skip_remote_verify=True) if fallback_text else []
 
                 if self.limit:
                     parsed_papers = parsed_papers[:self.limit]
@@ -1815,8 +2033,22 @@ Focus on the core engineering innovation, method, and impact for biomedical robo
                     paper_doi = paper.get('doi', '').lower()
                     if paper_doi and paper_doi not in existing_dois:
                         paper['source_term'] = term
-                        paper['category'] = self._format_category_name(term)
-                        paper['summary'] = self._generate_paper_summary(paper)
+                        candidate_cat = self._format_category_name(term)
+                        p_text = f"{paper.get('title', '')} {paper.get('summary', '')} {' '.join(paper.get('keywords') or [])}".lower()
+                        if candidate_cat.startswith("Intracortical") and not any(
+                            k in p_text for k in (
+                                'intracortical', 'cortical', 'motor cortex', 'microelectrode',
+                                'ecog', 'brain-computer', 'brain–computer', 'bci', 'neural decoding', 'spiking'
+                            )
+                        ):
+                            paper['category'] = self._categorize({**paper, 'category': None})
+                        elif candidate_cat.startswith("EMG") and not any(
+                            k in p_text for k in ('emg', 'electromyograph', 'myoelectric', 'motor unit')
+                        ):
+                            paper['category'] = self._categorize({**paper, 'category': None})
+                        else:
+                            paper['category'] = candidate_cat
+                        paper['summary'] = self._clean_summary_text(self._generate_paper_summary(paper))
 
                         if not self.dry_run:
                             self._save_to_zotero(paper)

@@ -549,5 +549,161 @@
     "venue": "Advanced Materials Technologies",
     "citations": 0,
     "oa_url": ""
+  },
+  "10.1038/s41598-024-55413-x": {
+    "pub_year": "2024",
+    "venue": "Scientific Reports",
+    "citations": 33,
+    "oa_url": "https://www.nature.com/articles/s41598-024-55413-x.pdf"
+  },
+  "10.1016/j.neuron.2024.02.012": {
+    "pub_year": "2024",
+    "venue": "Neuron",
+    "citations": 35,
+    "oa_url": "https://doi.org/10.1016/j.neuron.2024.02.012"
+  },
+  "10.3390/brainsci11091193": {
+    "pub_year": "2021",
+    "venue": "Brain Sciences",
+    "citations": 3,
+    "oa_url": "https://www.mdpi.com/2076-3425/11/9/1193/pdf?version=1631506812"
+  },
+  "10.1038/s41591-022-02202-6": {
+    "pub_year": "2023",
+    "venue": "Nature Medicine",
+    "citations": 240,
+    "oa_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10291889/pdf/nihms-1904547.pdf"
+  },
+  "10.3389/fnins.2023.1210328": {
+    "pub_year": "2023",
+    "venue": "Frontiers in Neuroscience",
+    "citations": 44,
+    "oa_url": "https://doi.org/10.3389/fnins.2023.1210328"
+  },
+  "10.32598/bcn.2022.1840.1": {
+    "pub_year": "2023",
+    "venue": "Basic and Clinical Neuroscience Journal",
+    "citations": 5,
+    "oa_url": "https://bcn.iums.ac.ir/files/site1/user_files_c424bc/younessi-A-10-1840-1-eb319c3.pdf"
+  },
+  "10.1152/jn.00422.2024": {
+    "pub_year": "2025",
+    "venue": "Journal of Neurophysiology",
+    "citations": 13,
+    "oa_url": "https://journals.physiology.org/doi/pdf/10.1152/jn.00422.2024"
+  },
+  "10.1016/j.medj.2026.101273": {
+    "pub_year": "2026",
+    "venue": "Med",
+    "citations": 1,
+    "oa_url": "https://doi.org/10.1016/j.medj.2026.101273"
+  },
+  "10.1088/1741-2552/abde8a": {
+    "pub_year": "2021",
+    "venue": "Journal of Neural Engineering",
+    "citations": 80,
+    "oa_url": "https://iopscience.iop.org/article/10.1088/1741-2552/abde8a/pdf"
+  },
+  "10.1016/j.neuron.2021.08.009": {
+    "pub_year": "2021",
+    "venue": "Neuron",
+    "citations": 74,
+    "oa_url": "https://www.cell.com/article/S0896627321006048/pdf"
+  },
+  "10.1088/1741-2552/acef95": {
+    "pub_year": "2023",
+    "venue": "Journal of Neural Engineering",
+    "citations": 7,
+    "oa_url": "https://iopscience.iop.org/article/10.1088/1741-2552/acef95/pdf"
+  },
+  "10.1109/jsen.2024.3487021": {
+    "pub_year": "2024",
+    "venue": "IEEE Sensors Journal",
+    "citations": 18,
+    "oa_url": "https://doi.org/10.1109/jsen.2024.3487021"
+  },
+  "10.1109/tbme.2022.3232067": {
+    "pub_year": "2022",
+    "venue": "IEEE Transactions on Biomedical Engineering",
+    "citations": 30,
+    "oa_url": "https://doi.org/10.17615/481x-dw16"
+  },
+  "10.1109/tbme.2021.3069119": {
+    "pub_year": "2021",
+    "venue": "IEEE Transactions on Biomedical Engineering",
+    "citations": 205,
+    "oa_url": "https://doi.org/10.1109/tbme.2021.3069119"
+  },
+  "10.1016/j.compbiomed.2024.109132": {
+    "pub_year": "2024",
+    "venue": "Computers in Biology and Medicine",
+    "citations": 18,
+    "oa_url": "https://doi.org/10.1016/j.compbiomed.2024.109132"
+  },
+  "10.1162/imag.a.1182": {
+    "pub_year": "2026",
+    "venue": "Imaging Neuroscience",
+    "citations": 0,
+    "oa_url": "https://direct.mit.edu/imag/article-pdf/doi/10.1162/IMAG.a.1182/2586606/imag.a.1182.pdf"
+  },
+  "10.1088/1741-2552/ac4ed1": {
+    "pub_year": "2022",
+    "venue": "Journal of Neural Engineering",
+    "citations": 58,
+    "oa_url": "https://iopscience.iop.org/article/10.1088/1741-2552/ac4ed1/pdf"
+  },
+  "10.1126/sciadv.abk2393": {
+    "pub_year": "2022",
+    "venue": "Science Advances",
+    "citations": 34,
+    "oa_url": "https://doi.org/10.1126/sciadv.abk2393"
+  },
+  "10.3390/jcm10225304": {
+    "pub_year": "2021",
+    "venue": "Journal of Clinical Medicine",
+    "citations": 24,
+    "oa_url": "https://www.mdpi.com/2077-0383/10/22/5304/pdf?version=1636973948"
+  },
+  "10.1088/1741-2552/ac2a8d": {
+    "pub_year": "2021",
+    "venue": "Journal of Neural Engineering",
+    "citations": 63,
+    "oa_url": "https://arxiv.org/pdf/2103.13452"
+  },
+  "10.1088/1741-2552/ae7830": {
+    "pub_year": "2026",
+    "venue": "Journal of Neural Engineering",
+    "citations": 1,
+    "oa_url": "https://iopscience.iop.org/article/10.1088/1741-2552/ae7830/pdf"
+  },
+  "10.1088/1741-2552/ae0d31": {
+    "pub_year": "2025",
+    "venue": "Journal of Neural Engineering",
+    "citations": 2,
+    "oa_url": "https://doi.org/10.1088/1741-2552/ae0d31"
+  },
+  "10.1109/tbme.2022.3160618": {
+    "pub_year": "2022",
+    "venue": "IEEE Transactions on Biomedical Engineering",
+    "citations": 69,
+    "oa_url": "https://arxiv.org/pdf/2203.08648"
+  },
+  "10.7759/cureus.37297": {
+    "pub_year": "2023",
+    "venue": "Cureus",
+    "citations": 4,
+    "oa_url": "https://assets.cureus.com/uploads/case_report/pdf/148231/20230408-13328-u5s8ze.pdf"
+  },
+  "10.1088/1741-2552/ae36d2": {
+    "pub_year": "2026",
+    "venue": "Journal of Neural Engineering",
+    "citations": 7,
+    "oa_url": "https://doi.org/10.1088/1741-2552/ae36d2"
+  },
+  "10.56028/aetr.13.1.866.2025": {
+    "pub_year": "2025",
+    "venue": "Advances in Engineering Technology Research",
+    "citations": 0,
+    "oa_url": "https://madison-proceedings.com/index.php/aetr/article/download/3283/3308"
   }
 }

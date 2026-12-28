@@ -1446,5 +1446,278 @@
       ]
     },
     "checked_at": 1797829684.9240274
+  },
+  "10.1038/s41598-024-55413-x": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Towards unlocking motor control in spinal cord injured by applying an online EEG-based framework to decode motor intention, trajectory and error processing",
+      "real_authors": [
+        "Valeria Mondini",
+        "Andreea-Ioana Sburlea",
+        "Gernot R. M\u00fcller-Putz"
+      ]
+    },
+    "checked_at": 1798437209.3327124
+  },
+  "10.1016/j.neuron.2024.02.012": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Functional ultrasound imaging of the human spinal cord",
+      "real_authors": [
+        "Kofi A. Agyeman",
+        "Darrin J. Lee",
+        "Jonathan Russin"
+      ]
+    },
+    "checked_at": 1798437209.6947966
+  },
+  "10.1038/s41591-022-02202-6": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Epidural stimulation of the cervical spinal cord for post-stroke upper-limb paresis",
+      "real_authors": [
+        "Marc P. Powell",
+        "Nikhil Verma",
+        "Erynn Sorensen"
+      ]
+    },
+    "checked_at": 1798437210.017482
+  },
+  "10.3389/fnins.2023.1210328": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Targeted transcutaneous spinal cord stimulation promotes persistent recovery of upper limb strength and tactile sensation in spinal cord injury: a pilot study",
+      "real_authors": [
+        "Santosh Chandrasekaran",
+        "Nikunj A. Bhagat",
+        "Richard Ramdeo"
+      ]
+    },
+    "checked_at": 1798437210.4464686
+  },
+  "10.32598/bcn.2022.1840.1": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "A New Nonlinear Autoregressive Exogenous (NARX)-based Intra-spinal Stimulation Approach to Decode Brain Electrical Activity for Restoration of Leg Movement in Spinally-injured Rabbits",
+      "real_authors": [
+        "",
+        "Mohamad Amin Younessi Heravi",
+        "Keivan Maghooli"
+      ]
+    },
+    "checked_at": 1798437210.8042002
+  },
+  "10.1152/jn.00422.2024": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Transcutaneous stimulation of the cervical spinal cord facilitates motoneuron firing and improves hand-motor function after spinal cord injury",
+      "real_authors": [
+        "Nikhil Verma",
+        "Jeonghoon Oh",
+        "Ernesto Bedoy"
+      ]
+    },
+    "checked_at": 1798437211.1376786
+  },
+  "10.1016/j.medj.2026.101273": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Restoring locomotion in motor-complete spinal cord injury via trunk-mediated control using a commercial epidural spinal cord stimulator",
+      "real_authors": [
+        "Filippo Agnesi",
+        "Daniele Emedoli",
+        "Luigi Albano"
+      ]
+    },
+    "checked_at": 1798437211.4702082
+  },
+  "10.1126/sciadv.abk2393": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Malleability of the cortical hand map following a finger nerve block",
+      "real_authors": [
+        "Daan B. Wesselink",
+        "Zeena-Britt Sanders",
+        "Laura R. Edmondson"
+      ]
+    },
+    "checked_at": 1798437211.8003871
+  },
+  "10.3390/jcm10225304": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Posteroanterior Cervical Transcutaneous Spinal Cord Stimulation: Interactions with Cortical and Peripheral Nerve Stimulation",
+      "real_authors": [
+        "Jaclyn R. Wecht",
+        "William M. Savage",
+        "Grace O. Famodimu"
+      ]
+    },
+    "checked_at": 1798437212.111501
+  },
+  "10.1088/1741-2552/ac2a8d": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "A portable, self-contained neuroprosthetic hand with deep learning-based finger control",
+      "real_authors": [
+        "Anh Tuan Nguyen",
+        "Markus W Drealan",
+        "Diu Khue Luu"
+      ]
+    },
+    "checked_at": 1798437212.4353502
+  },
+  "10.1088/1741-2552/ae7830": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Single-site non-invasive peripheral nerve stimulation with multidimensional encoding enables object differentiation using a myoelectric prosthetic hand",
+      "real_authors": [
+        "T Benigni",
+        "A E Pena",
+        "A Shell"
+      ]
+    },
+    "checked_at": 1798437212.6929235
+  },
+  "10.1088/1741-2552/ae0d31": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "A methodological framework for the efficient characterization of peripheral nerve stimulation parameters",
+      "real_authors": [
+        "Rachel S Jakes",
+        "Benjamin J Alexander",
+        "Vlad Marcu"
+      ]
+    },
+    "checked_at": 1798437212.96636
+  },
+  "10.1109/tbme.2022.3160618": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Artificial Intelligence Enables Real-Time and Intuitive Control of Prostheses via Nerve Interface",
+      "real_authors": [
+        "Diu Khue Luu",
+        "Anh Tuan Nguyen",
+        "Ming Jiang"
+      ]
+    },
+    "checked_at": 1798437213.215177
+  },
+  "10.7759/cureus.37297": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Peripheral Nerve Stimulator for Pain After Surgery for Ulnar Neuropathy at the Elbow",
+      "real_authors": [
+        "Casandra Mysior",
+        "Nicole Walch",
+        "Akshat Gargya"
+      ]
+    },
+    "checked_at": 1798437213.5321603
+  },
+  "10.1088/1741-2552/ae36d2": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Regenerative peripheral nerve interfaces (RPNIs) and implanted electrodes improve online control of prostheses for hand and wrist <sup>*</sup>",
+      "real_authors": [
+        "Dylan M Wallace",
+        "Luis Hernan Cubillos",
+        "Mira E Mutnick"
+      ]
+    },
+    "checked_at": 1798437213.8152208
+  },
+  "10.56028/aetr.13.1.866.2025": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Enhancing Tactile Feedback in Prosthetics: A Review of Transcutaneous Electrical Stimulation, Cortical Stimulation, and Peripheral Nerve Stimulation Approaches",
+      "real_authors": [
+        "Sihan Lin"
+      ]
+    },
+    "checked_at": 1798437214.0736136
+  },
+  "10.1088/1741-2552/acef95": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Error detection and correction in intracortical brain\u2013machine interfaces controlling two finger groups",
+      "real_authors": [
+        "Dylan M Wallace",
+        "Miri Benyamini",
+        "Samuel R Nason-Tomaszewski"
+      ]
+    },
+    "checked_at": 1798437214.3286016
+  },
+  "10.1109/jsen.2024.3487021": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Low-Power FPGA-Based Spiking Neural Networks for Real-Time Decoding of Intracortical Neural Activity",
+      "real_authors": [
+        "Luca Martis",
+        "Gianluca Leone",
+        "Luigi Raffo"
+      ]
+    },
+    "checked_at": 1798437214.5677233
+  },
+  "10.1109/tbme.2022.3232067": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Concurrent and Continuous Prediction of Finger Kinetics and Kinematics via Motoneuron Activities",
+      "real_authors": [
+        "Rinku Roy",
+        "Yang Zheng",
+        "Derek G. Kamper"
+      ]
+    },
+    "checked_at": 1798437214.8594916
+  },
+  "10.1109/tbme.2021.3069119": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Home Use of a Percutaneous Wireless Intracortical Brain-Computer Interface by Individuals With Tetraplegia",
+      "real_authors": [
+        "John D. Simeral",
+        "Thomas Hosman",
+        "Jad Saab"
+      ]
+    },
+    "checked_at": 1798437215.1245067
+  },
+  "10.1016/j.compbiomed.2024.109132": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Handwritten character classification from EEG through continuous kinematic decoding",
+      "real_authors": [
+        "Markus R. Crell",
+        "Gernot R. M\u00fcller-Putz"
+      ]
+    },
+    "checked_at": 1798437215.373945
+  },
+  "10.1162/imag.a.1182": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Multidimensional dynamic characterization and decoding of finger movements using magnetoencephalography",
+      "real_authors": [
+        "Yu Zheng",
+        "Xu Wang",
+        "Li Zheng"
+      ]
+    },
+    "checked_at": 1798437215.624243
+  },
+  "10.1088/1741-2552/ac4ed1": {
+    "status": "VERIFIED",
+    "details": {
+      "real_title": "Fast and accurate decoding of finger movements from ECoG through Riemannian features and modern machine learning techniques",
+      "real_authors": [
+        "Lin Yao",
+        "Bingzhao Zhu",
+        "Mahsa Shoaran"
+      ]
+    },
+    "checked_at": 1798437215.8943021
   }
 }

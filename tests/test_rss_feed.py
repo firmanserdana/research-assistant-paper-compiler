@@ -44,7 +44,7 @@ def test_rss_feed_generation(monitor, tmp_path):
     channel = root.find("channel")
     assert channel is not None
     assert channel.find("title").text == "Biorobotics Literature Monitor"
-    assert channel.find("link").text == "https://firmanserdana.github.io/research-assistant-paper-compiler/"
+    assert channel.find("link").text == "https://papers.fire.ai.id/"
 
     items = channel.findall("item")
     assert len(items) == 2

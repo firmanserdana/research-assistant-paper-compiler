@@ -1412,7 +1412,7 @@ Focus on the core engineering innovation, method, and impact for biomedical robo
         """Generate an RSS 2.0 feed of the most recent papers."""
         try:
             os.makedirs(os.path.dirname(output_path), exist_ok=True)
-            site_url = "https://firmanserdana.github.io/research-assistant-paper-compiler/"
+            site_url = "https://papers.fire.ai.id/"
             feed_url = f"{site_url.rstrip('/')}/feed.xml"
             build_date = email.utils.formatdate(usegmt=True)
 
